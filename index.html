@@ -139,7 +139,7 @@ nav{order:2;width:auto;overflow:visible;padding:0;gap:22px;font-size:.92rem}
   <h2>Vení a conocernos</h2>
   <div class="cols" id="cols">
     <div class="info">
-      <h3>Dirección</h3><p id="dir"></p>
+      <h3>Dirección</h3><p id="dir"></p><p id="ref" style="color:var(--grey);font-size:.92rem"></p>
       <h3>Horarios de atención</h3><ul id="hor"></ul>
       <div class="acc">
         <a class="btn" target="_blank" rel="noopener" href="https://wa.me/5492604009850">Escribinos por WhatsApp</a>
@@ -163,7 +163,8 @@ nav{order:2;width:auto;overflow:visible;padding:0;gap:22px;font-size:.92rem}
 <script>
 /* ===== Contenido editable (cuando lleguen las fotos y datos, se completa acá) ===== */
 const WA = '5492604009850';
-const DIRECCION = '';          // Ej: 'Calle y número' (se agrega ", San Rafael, Mendoza" solo)
+const DIRECCION = 'Santa Fe 1436';          // Ej: 'Calle y número' (se agrega ", San Rafael, Mendoza" solo)
+const REFERENCIA = 'Pasando Rep. de Siria, mano izquierda, antes de llegar a Marcelo T. de Alvear. A 1 cuadra y media de Sobremonte.';
 const HORARIOS = [];           // Ej: [['Lunes a viernes', '8 a 20 hs'], ['Sábados', '9 a 13 hs']]
 const ACTIVIDADES = [          // f: nombre del archivo de la foto (en la raíz del repo); d: descripción; p: encuadre de la foto (opcional)
   { n: 'Hipopresivos', f: 'hipopresivos.webp', p: '50% 40%', d: 'Combinamos ejercicios estilo pilates Mat y respiración para trabajar abdomen profundo, suelo pélvico y postura. Cerramos la clase con una práctica de hipopresivos.' },
@@ -195,6 +196,7 @@ $('btnExp').href = wa('Hola Chana! Quiero compartir mi experiencia en Chana Stud
 
 const q = encodeURIComponent(DIRECCION + ', San Rafael, Mendoza');
 $('dir').textContent = DIRECCION ? DIRECCION + ', San Rafael, Mendoza' : 'Escribinos por WhatsApp y te pasamos la dirección.';
+$('ref').textContent = DIRECCION ? REFERENCIA : '';
 $('hor').innerHTML = HORARIOS.length ? HORARIOS.map(([d, h]) => `<li><b>${esc(d)}</b> · ${esc(h)}</li>`).join('') : '<li>Consultá los horarios de atención por WhatsApp.</li>';
 if (DIRECCION) {
   $('mapa').innerHTML = `<iframe title="Mapa de Chana Studio" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${q}&output=embed"></iframe>`;
