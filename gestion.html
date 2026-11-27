@@ -97,6 +97,7 @@ nav#bnav button.on{color:var(--deep)}
     </section>
     <section id="v-socios" class="hidden">
       <div class="fila"><h2>Socios</h2><button class="btn sm" onclick="formSocio()">+ Nuevo socio</button></div>
+      <div id="solicitudes" style="margin-top:12px"></div>
       <input id="q" placeholder="Buscar por nombre o DNI" oninput="render()" style="margin-top:10px">
       <div class="chips" id="chipsSocios"></div>
       <div id="listaSocios"></div>
@@ -127,8 +128,12 @@ nav#bnav button.on{color:var(--deep)}
         <button class="btn full" onclick="guardarConfig()">Guardar</button>
       </div>
       <div class="card">
-        <div class="t">Link para las alumnas</div><p class="s" id="linkAl" style="overflow-wrap:anywhere;margin:4px 0 8px"></p>
-        <button class="btn sm sec" onclick="copiarLink()">Copiar link</button>
+        <div class="t">Link de inscripción (para el grupo de WhatsApp)</div><p class="s" id="linkIns" style="overflow-wrap:anywhere;margin:4px 0 8px"></p>
+        <button class="btn sm sec" onclick="copiarLink('linkIns')">Copiar link</button>
+      </div>
+      <div class="card">
+        <div class="t">Link para reservar clases (alumnas ya habilitadas)</div><p class="s" id="linkAl" style="overflow-wrap:anywhere;margin:4px 0 8px"></p>
+        <button class="btn sm sec" onclick="copiarLink('linkAl')">Copiar link</button>
       </div>
       <div class="card">
         <div class="t">Cerrar un día (feriado, vacaciones)</div>
@@ -144,7 +149,7 @@ nav#bnav button.on{color:var(--deep)}
   </main>
   <nav id="bnav">
     <button id="n-agenda" class="on" onclick="ir('agenda')"><b>📅</b>Agenda</button>
-    <button id="n-socios" onclick="ir('socios')"><b>👥</b>Socios</button>
+    <button id="n-socios" onclick="ir('socios')"><b>👥</b>Socios <span id="nSol" class="pill warn hidden">0</span></button>
     <button id="n-pagos" onclick="ir('pagos')"><b>💳</b>Pagos</button>
     <button id="n-horarios" onclick="ir('horarios')"><b>🕒</b>Horarios</button>
     <button id="n-config" onclick="ir('config')"><b>⚙️</b>Ajustes</button>
@@ -197,7 +202,7 @@ const waNum = t => { const d = digits(t).replace(/^0/, ''); return d.startsWith(
 const byNombre = (a, b) => (a.nombre || '').localeCompare(b.nombre || '');
 function toast(m, t) { const e = $('toast'); e.textContent = m; e.className = t === 'err' ? 'err' : ''; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2800); }
 
-let socios = [], pagos = [], asist = [], horarios = [], reservas = [], feriados = [], cfg = { ...CFG0 };
+let socios = [], pagos = [], asist = [], horarios = [], reservas = [], feriados = [], solicitudes = [], cfg = { ...CFG0 };
 let agFecha = hoy(), filtro = 'todos', escuchando = false;
 
 /* ---------- LOGIN ---------- */
@@ -229,13 +234,15 @@ function escuchar() {
   on(db.collection('horarios'), a => horarios = a);
   on(db.collection('reservas').where('fecha', '>=', addDays(h, -45)), a => reservas = a);
   on(db.collection('feriados'), a => feriados = a);
+  on(db.collection('solicitudes').where('estado', '==', 'nueva'), a => solicitudes = a.sort((x, y) => ((x.fecha && x.fecha.seconds) || 0) - ((y.fecha && y.fecha.seconds) || 0)));
   db.collection('config').doc('gym').onSnapshot(s => { cfg = { ...CFG0, ...(s.data() || {}) }; llenarConfig(); render(); });
 }
 function initUI() {
   $('hAct').innerHTML = Object.entries(ACT).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   $('hDias').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" value="${d}">${DIAS[d].slice(0, 3)}</label>`).join('');
   $('pgMes').value = hoy().slice(0, 7);
-  $('linkAl').textContent = location.origin + location.pathname.replace(/[^/]*$/, '') + 'turnos.html';
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  $('linkAl').textContent = base + 'turnos.html'; $('linkIns').textContent = base + 'inscripcion.html';
 }
 function ir(v) {
   ['agenda', 'socios', 'pagos', 'horarios', 'config'].forEach(x => { $('v-' + x).classList.toggle('hidden', x !== v); $('n-' + x).classList.toggle('on', x === v); });
@@ -274,7 +281,7 @@ async function resincronizar() {
 /* ---------- RENDER ---------- */
 function render() {
   if (!escuchando) return;
-  renderAgenda(); renderSocios(); renderPagos(); renderHorarios(); renderFeriados();
+  renderAgenda(); renderSocios(); renderPagos(); renderHorarios(); renderFeriados(); renderSolicitudes();
 }
 function renderAgenda() {
   const h = hoy(), mes = h.slice(0, 7);
@@ -324,6 +331,32 @@ function llenarConfig() {
   $('cVig').value = cfg.vigencia; $('cAnt').value = cfg.anticipacion; $('cCan').value = cfg.cancelHoras;
 }
 
+/* ---------- SOLICITUDES DE INSCRIPCIÓN (las alumnas se anotan solas) ---------- */
+const planNom = id => (PLANES.find(p => p.id === id) || {}).n || 'A consultar';
+function renderSolicitudes() {
+  $('nSol').textContent = solicitudes.length; $('nSol').classList.toggle('hidden', !solicitudes.length);
+  $('solicitudes').innerHTML = solicitudes.length ? `<div class="t" style="margin-bottom:6px">Solicitudes nuevas (${solicitudes.length})</div>` + solicitudes.map(x => {
+    const dup = socios.some(s => s.dni === x.dni);
+    return `<div class="card" style="border-color:var(--coral)"><div class="t">${esc(x.nombre)}</div><div class="s">DNI ${esc(x.dni)} · ${esc(x.telefono)}</div><div class="s">Plan: ${esc(planNom(x.plan))}</div>${x.nota ? `<div class="s">“${esc(x.nota)}”</div>` : ''}${dup ? '<div class="s" style="color:#b3261e;font-weight:700">Ya hay un socio con ese DNI</div>' : ''}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="aprobar('${x.id}')">Aprobar y registrar pago</button><a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${waNum(x.telefono)}">WhatsApp</a><button class="btn sm sec" onclick="descartar('${x.id}')">Descartar</button></div></div>`;
+  }).join('') : '';
+}
+async function aprobar(id) {
+  const x = solicitudes.find(v => v.id === id); if (!x) return;
+  if (socios.some(s => s.dni === x.dni)) { toast('Ya hay un socio con ese DNI. Descartá la solicitud o editá al socio.', 'err'); return; }
+  const d = { nombre: x.nombre, dni: x.dni, telefono: x.telefono, notas: x.nota || '', activo: true };
+  const r = await db.collection('socios').add({ ...d, fechaAlta: hoy() });
+  socios.push({ id: r.id, ...d });
+  await db.collection('solicitudes').doc(id).update({ estado: 'aprobada' });
+  await sincronizar(r.id);
+  formPago(r.id);
+  if (PLANES.some(p => p.id === x.plan)) { $('pgPlan').value = x.plan; pgPrev(true); }
+  toast('Socia creada ✓ Registrá su pago');
+}
+async function descartar(id) {
+  if (!confirm('¿Descartar esta solicitud?')) return;
+  await db.collection('solicitudes').doc(id).update({ estado: 'descartada' }); toast('Solicitud descartada');
+}
+
 /* ---------- AGENDA ---------- */
 function moverDia(n) { agFecha = addDays(agFecha, n); render(); }
 function modalAgregar(hid) {
@@ -367,26 +400,38 @@ const modal = h => { $('mbox').innerHTML = h; $('modal').classList.remove('hidde
 const cerrar = () => $('modal').classList.add('hidden');
 function formSocio(id) {
   const s = id ? socios.find(x => x.id === id) : { activo: true };
+  const plan = id ? '' : `<div style="border-top:1px solid var(--mist);margin-top:16px;padding-top:2px"><label for="sPlan">Plan (opcional): registrar el primer pago ahora</label><select id="sPlan" onchange="spPrev(true)"><option value="">Sin plan por ahora</option>${PLANES.map(p => `<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select><div id="sPago" class="hidden"><label for="sMonto">Importe</label><input id="sMonto" type="number" inputmode="numeric" min="0"><label for="sFecha">Fecha de pago (desde ahí cuenta el plan)</label><input id="sFecha" type="date" value="${hoy()}" onchange="spPrev()"><p class="s" id="sVence" style="margin-top:8px"></p></div></div>`;
   modal(`<h3>${id ? 'Editar socio' : 'Nuevo socio'}</h3>
   <label for="sNom">Nombre y apellido</label><input id="sNom" maxlength="80" value="${esc(s.nombre || '')}">
   <label for="sDni">DNI (sin puntos)</label><input id="sDni" inputmode="numeric" maxlength="12" value="${esc(s.dni || '')}">
   <label for="sTel">WhatsApp</label><input id="sTel" type="tel" maxlength="30" value="${esc(s.telefono || '')}">
   <label for="sNot">Notas</label><textarea id="sNot" rows="2" maxlength="300">${esc(s.notas || '')}</textarea>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sAct" ${s.activo ? 'checked' : ''}> Socio activo</label>
+  ${plan}
   <button class="btn full" onclick="guardarSocio('${id || ''}')">Guardar</button>`);
+}
+function spPrev(setMonto) {
+  const pid = $('sPlan').value; $('sPago').classList.toggle('hidden', !pid); if (!pid) return;
+  const p = PLANES.find(x => x.id === pid), f = $('sFecha').value || hoy();
+  if (setMonto) $('sMonto').value = p.m;
+  $('sVence').textContent = `${p.l ? 'Pase libre' : p.p + ' pases'} · válido del ${fmt(f)} al ${fmt(addDays(f, cfg.vigencia - 1))}`;
 }
 async function guardarSocio(id) {
   const nombre = $('sNom').value.trim(), dni = digits($('sDni').value);
   if (!nombre) { toast('Falta el nombre', 'err'); return; }
   if (dni.length < 6 || dni.length > 9) { toast('El DNI tiene que tener entre 6 y 9 números', 'err'); return; }
   if (socios.some(s => s.dni === dni && s.id !== id)) { toast('Ya hay un socio con ese DNI', 'err'); return; }
+  const planId = id ? '' : $('sPlan').value, fechaP = planId ? $('sFecha').value : '', montoP = planId ? Number($('sMonto').value) : 0;
+  if (planId && (!fechaP || $('sMonto').value === '' || !(montoP >= 0))) { toast('Completá el importe y la fecha de pago', 'err'); return; }
   const d = { nombre, dni, telefono: $('sTel').value.trim(), notas: $('sNot').value.trim(), activo: $('sAct').checked };
   const viejo = id ? socios.find(s => s.id === id) : null; let sid = id;
   if (id) await db.collection('socios').doc(id).update(d); else { const r = await db.collection('socios').add({ ...d, fechaAlta: hoy() }); sid = r.id; }
   if (viejo && viejo.dni && viejo.dni !== dni) await db.collection('agenda_publica').doc(viejo.dni).delete();
   if (!socios.find(s => s.id === sid)) socios.push({ id: sid, ...d });   // para sincronizar antes de que llegue el snapshot
   else Object.assign(socios.find(s => s.id === sid), d);
-  await sincronizar(sid); cerrar(); toast('Socio guardado ✓');
+  await sincronizar(sid);
+  if (planId) { await crearPago(sid, planId, fechaP, montoP); toast('Socio y pago guardados ✓'); }
+  else { cerrar(); toast('Socio guardado ✓'); }
 }
 function formPago(sid) {
   const s = socios.find(x => x.id === sid);
@@ -402,14 +447,17 @@ function pgPrev(setMonto) {
   if (setMonto !== false) $('pgMonto').value = p.m;
   $('pgVence').textContent = `${p.l ? 'Pase libre' : p.p + ' pases'} · válido del ${fmt(f)} al ${fmt(addDays(f, cfg.vigencia - 1))}`;
 }
-async function guardarPago(sid) {
-  const s = socios.find(x => x.id === sid), p = PLANES.find(x => x.id === $('pgPlan').value), fecha = $('pgFecha').value, monto = Number($('pgMonto').value);
-  if (!fecha || !(monto >= 0)) { toast('Revisá la fecha y el monto', 'err'); return; }
-  const vence = addDays(fecha, cfg.vigencia - 1);
+async function crearPago(sid, planId, fecha, monto) {
+  const s = socios.find(x => x.id === sid), p = PLANES.find(x => x.id === planId), vence = addDays(fecha, cfg.vigencia - 1);
   await db.collection('pagos').add({ socioId: sid, nombre: s.nombre, planId: p.id, planNombre: p.n, pases: p.p, libre: !!p.l, actividades: p.a, monto, fechaPago: fecha, vence, ts: TS() });
   await sincronizar(sid);
   const msg = encodeURIComponent(`Hola ${s.nombre.split(' ')[0]}! Registré tu pago de ${money(monto)}: ${p.n}. Es válido hasta el ${fmt(vence)}. Reservá tus clases acá: ${$('linkAl').textContent} (con tu DNI). ¡Gracias! 💛`);
-  modal(`<h3>Pago registrado ✓</h3><p style="margin:8px 0">${esc(p.n)}<br>Válido hasta el <b>${fmt(vence)}</b>.</p>${s.telefono ? `<a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}?text=${msg}">Enviar comprobante por WhatsApp</a>` : ''}<button class="btn full sec" onclick="cerrar()">Cerrar</button>`);
+  modal(`<h3>Pago registrado ✓</h3><p style="margin:8px 0">${esc(s.nombre)}<br>${esc(p.n)}<br>Válido hasta el <b>${fmt(vence)}</b>.</p>${s.telefono ? `<a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}?text=${msg}">Enviar comprobante por WhatsApp</a>` : ''}<button class="btn full sec" onclick="cerrar()">Cerrar</button>`);
+}
+async function guardarPago(sid) {
+  const fecha = $('pgFecha').value, monto = Number($('pgMonto').value);
+  if (!fecha || $('pgMonto').value === '' || !(monto >= 0)) { toast('Revisá la fecha y el monto', 'err'); return; }
+  await crearPago(sid, $('pgPlan').value, fecha, monto);
 }
 async function borrarPago(id) {
   const p = pagos.find(x => x.id === id); if (!p) return;
@@ -440,7 +488,7 @@ async function guardarConfig() {
   if (!(v >= 1 && a >= 1 && c >= 0)) { toast('Revisá los valores', 'err'); return; }
   await db.collection('config').doc('gym').set({ vigencia: v, anticipacion: a, cancelHoras: c }, { merge: true }); toast('Guardado ✓');
 }
-function copiarLink() { navigator.clipboard.writeText($('linkAl').textContent).then(() => toast('Link copiado ✓'), () => toast('No se pudo copiar', 'err')); }
+function copiarLink(id) { navigator.clipboard.writeText($(id).textContent).then(() => toast('Link copiado ✓'), () => toast('No se pudo copiar', 'err')); }
 async function cerrarDia() {
   const f = $('fFecha').value; if (!f) { toast('Elegí la fecha', 'err'); return; }
   await db.collection('feriados').doc(f).set({ fecha: f, motivo: $('fMotivo').value.trim() }); $('fMotivo').value = ''; toast('Día cerrado ✓');
