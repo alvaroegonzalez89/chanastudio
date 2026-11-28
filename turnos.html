@@ -117,7 +117,7 @@ function disponibles(act, f) {            // cuántas clases más puede reservar
   const el = vigentesEn(f, act); if (!el.length) return 0;
   if (el.some(p => p.l)) return Infinity;
   const cap = el.reduce((t, p) => t + (p.r || 0), 0);
-  const pend = reservas.filter(r => r.socioId === socio.socioId && !r.asistio && el.some(p => p.d <= r.fecha && r.fecha <= p.v && (p.a || []).includes(r.actividad))).length;
+  const pend = reservas.filter(r => r.socioId === socio.socioId && !r.asistio && !r.ausente && el.some(p => p.d <= r.fecha && r.fecha <= p.v && (p.a || []).includes(r.actividad))).length;
   return cap - pend;
 }
 function render() {
@@ -141,8 +141,8 @@ function render() {
     let accion = '', nota = quedan === 1 ? '1 lugar libre' : `${Math.max(quedan, 0)} lugares libres`;
     if (mia) {
       const tarde = inicio - ahora < cfg.cancelHoras * 36e5;
-      nota = mia.asistio ? 'Asististe ✓' : 'Reservada ✓';
-      accion = mia.asistio ? '' : tarde ? `<span class="nota">No se puede cancelar<br>(menos de ${cfg.cancelHoras} h)</span>` : `<button class="btn sm ghost" onclick="cancelar('${mia.id}')">Cancelar</button>`;
+      nota = mia.asistio ? 'Asististe ✓' : mia.ausente ? 'Marcada como ausente' : 'Reservada ✓';
+      accion = (mia.asistio || mia.ausente) ? '' : tarde ? `<span class="nota">No se puede cancelar<br>(menos de ${cfg.cancelHoras} h)</span>` : `<button class="btn sm ghost" onclick="cancelar('${mia.id}')">Cancelar</button>`;
     } else if (terminada) { accion = '<span class="nota">Ya empezó</span>'; nota = ''; }
     else if (!vigentesEn(diaSel, x.actividad).length) { accion = '<span class="nota">No incluida<br>en tu plan</span>'; }
     else if (disponibles(x.actividad, diaSel) <= 0) { accion = '<span class="nota">Sin pases<br>disponibles</span>'; }
