@@ -408,7 +408,8 @@ function formSocio(id) {
   <label for="sNot">Notas</label><textarea id="sNot" rows="2" maxlength="300">${esc(s.notas || '')}</textarea>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sAct" ${s.activo ? 'checked' : ''}> Socio activo</label>
   ${plan}
-  <button class="btn full" onclick="guardarSocio('${id || ''}')">Guardar</button>`);
+  <button class="btn full" onclick="guardarSocio('${id || ''}')">Guardar</button>
+  ${id ? `<button class="btn full bad" onclick="eliminarSocio('${id}')">Eliminar socio</button>` : ''}`);
 }
 function spPrev(setMonto) {
   const pid = $('sPlan').value; $('sPago').classList.toggle('hidden', !pid); if (!pid) return;
@@ -432,6 +433,19 @@ async function guardarSocio(id) {
   await sincronizar(sid);
   if (planId) { await crearPago(sid, planId, fechaP, montoP); toast('Socio y pago guardados ✓'); }
   else { cerrar(); toast('Socio guardado ✓'); }
+}
+async function eliminarSocio(id) {
+  const s = socios.find(x => x.id === id); if (!s) return;
+  const cols = ['pagos', 'asistencias', 'reservas'];
+  const res = await Promise.all(cols.map(c => db.collection(c).where('socioId', '==', id).get()));
+  const detalle = cols.map((c, i) => `${res[i].docs.length} ${c}`).join(', ');
+  if (!confirm(`¿Eliminar a ${s.nombre}?\n\nSe borran también sus datos asociados (${detalle}). No se puede deshacer.\n\nSi solo querés que deje de aparecer como activo, cancelá y desmarcá "Socio activo".`)) return;
+  const borrar = [];
+  cols.forEach((c, i) => res[i].docs.forEach(d => borrar.push(db.collection(c).doc(d.id).delete())));
+  if (s.dni) borrar.push(db.collection('agenda_publica').doc(s.dni).delete());
+  await Promise.all(borrar);
+  await db.collection('socios').doc(id).delete();
+  cerrar(); toast('Socio eliminado');
 }
 function formPago(sid) {
   const s = socios.find(x => x.id === sid);
