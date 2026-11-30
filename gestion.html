@@ -62,6 +62,10 @@ nav#bnav button.on{color:var(--deep)}
 .ico{border:1.5px solid var(--mist);background:#fff;border-radius:10px;width:38px;height:36px;cursor:pointer;font-size:1rem}
 .ico.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
 .ico.aus{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.stats.cuatro{grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.stats.cuatro{grid-template-columns:repeat(4,1fr)}}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;flex:none}
+.dias label .dot{margin:0}
 .rol-profe #bnav{display:none}
 .rol-profe main{padding-bottom:30px}
 .banner{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:600}
@@ -94,7 +98,8 @@ nav#bnav button.on{color:var(--deep)}
   <header><div class="m"><img src="data:image/png;base64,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" alt=""><span id="quien">Chana Studio</span></div><button class="salir" onclick="auth.signOut()">Salir</button></header>
   <main>
     <section id="v-agenda">
-      <div class="stats" id="stats"></div>
+      <div class="stats cuatro" id="stats"></div>
+      <div id="cumples"></div><div id="pendientes"></div>
       <div class="datenav"><button onclick="moverDia(-1)" aria-label="Día anterior">‹</button><input type="date" id="agFecha" onchange="agFecha=this.value;render()"><button onclick="moverDia(1)" aria-label="Día siguiente">›</button><button onclick="agFecha=hoy();render()">Hoy</button></div>
       <div id="agLista"></div>
     </section>
@@ -108,6 +113,8 @@ nav#bnav button.on{color:var(--deep)}
     <section id="v-pagos" class="hidden">
       <div class="fila"><h2>Pagos</h2><input type="month" id="pgMes" onchange="render()" style="width:auto"></div>
       <div class="stats" id="statsPagos" style="margin-top:10px"></div>
+      <div class="chips" id="chipsPagos"></div>
+      <div class="chips" id="chipsEstado"></div>
       <div id="listaPagos"></div>
     </section>
     <section id="v-horarios" class="hidden">
@@ -129,6 +136,16 @@ nav#bnav button.on{color:var(--deep)}
         <label for="cAnt">Días de anticipación para reservar</label><input type="number" id="cAnt" min="1" max="30" inputmode="numeric">
         <label for="cCan">Horas mínimas para cancelar una reserva</label><input type="number" id="cCan" min="0" max="48" inputmode="numeric">
         <button class="btn full" onclick="guardarConfig()">Guardar</button>
+      </div>
+      <div class="card">
+        <div class="fila"><div class="t">Actividades y colores</div><button class="btn sm" onclick="formAct()">+ Nueva</button></div>
+        <p class="s" style="margin:4px 0 6px">El nombre y el color se ven en la agenda, en los pagos y en el calendario de las alumnas.</p>
+        <div id="listaActs"></div>
+      </div>
+      <div class="card">
+        <div class="fila"><div class="t">Planes y combos</div><button class="btn sm" onclick="formPlan()">+ Nuevo</button></div>
+        <p class="s" style="margin:4px 0 6px">Podés cambiar nombre, importe, pases y qué actividades incluye cada uno, o armar un combo nuevo.</p>
+        <div id="listaPlanes"></div>
       </div>
       <div class="card">
         <div class="t">Link de inscripción (para el grupo de WhatsApp)</div><p class="s" id="linkIns" style="overflow-wrap:anywhere;margin:4px 0 8px"></p>
@@ -181,9 +198,9 @@ const PROFES = {                       // profes: solo ven la agenda, dan presen
 let rol = null, quien = '';
 
 /* ===== Actividades y planes (para cambiar precios o planes, editar acá) ===== */
-const ACT = { hipopresivos: 'Hipopresivos + Abdomen HIT', express: 'Hipopresivos Express (30 min)', fuerza: 'Entrenamiento de Fuerza', 'power-hiit': 'Power HIIT', embarazo: 'Embarazo Activo' };
+let ACT = { hipopresivos: 'Hipopresivos + Abdomen HIT', express: 'Hipopresivos Express (30 min)', fuerza: 'Entrenamiento de Fuerza', 'power-hiit': 'Power HIIT', embarazo: 'Embarazo Activo' };
 const FUERZA = ['fuerza', 'hipopresivos', 'power-hiit'], EMB = ['embarazo', 'hipopresivos', 'fuerza'];
-const PLANES = [
+let PLANES = [
   { id: 'hipo4', n: 'Hipopresivos + Abdomen HIT · 4 pases', p: 4, m: 35000, a: ['hipopresivos'] },
   { id: 'hipo8', n: 'Hipopresivos + Abdomen HIT · 8 pases', p: 8, m: 40000, a: ['hipopresivos'] },
   { id: 'hipo12', n: 'Hipopresivos + Abdomen HIT · 12 pases', p: 12, m: 43000, a: ['hipopresivos'] },
@@ -196,6 +213,29 @@ const PLANES = [
 ];
 const CFG0 = { vigencia: 30, anticipacion: 7, cancelHoras: 2 };
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+/* Actividades (con color) y planes: Chana los edita desde Ajustes; esto es lo que hay hasta que los edite */
+const ACTS0 = [
+  { id: 'hipopresivos', nombre: 'Hipopresivos + Abdomen HIT', color: '#E47060' },
+  { id: 'express', nombre: 'Hipopresivos Express (30 min)', color: '#F0A15B' },
+  { id: 'fuerza', nombre: 'Entrenamiento de Fuerza', color: '#3B3736' },
+  { id: 'power-hiit', nombre: 'Power HIIT', color: '#C74B6E' },
+  { id: 'embarazo', nombre: 'Embarazo Activo', color: '#7FB08A' }
+];
+const PLANES0 = PLANES;
+let ACTS = ACTS0, COL = {};
+const okColor = c => /^#[0-9a-fA-F]{6}$/.test(c || '');
+const col = id => COL[id] || '#9a9593';
+function aplicarActs(lista) {
+  ACTS = (lista && lista.length) ? lista.filter(a => a && a.id && a.nombre) : ACTS0;
+  ACT = Object.fromEntries(ACTS.map(a => [a.id, a.nombre])); COL = Object.fromEntries(ACTS.map(a => [a.id, okColor(a.color) ? a.color : '#9a9593']));
+}
+const PRUEBA0 = { id: 'prueba', n: 'Clase de prueba (gratis)', p: 1, m: 0, gratis: true, dias: 7, pub: false };
+function aplicarPlanes(lista) {
+  const l = ((lista && lista.length) ? lista : PLANES0).map(p => ({ pr: (p.a || [])[0], pub: true, ...p }));
+  if (!l.some(p => p.id === 'prueba')) l.push({ ...PRUEBA0, a: ACTS.map(a => a.id), pr: ACTS[0].id });
+  PLANES = l;
+}
+aplicarActs(null); aplicarPlanes(null);
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), TS = firebase.firestore.FieldValue.serverTimestamp, FDEL = firebase.firestore.FieldValue.delete;
@@ -210,10 +250,13 @@ const money = n => '$' + Number(n || 0).toLocaleString('es-AR');
 const digits = t => String(t || '').replace(/\D/g, '');
 const waNum = t => { const d = digits(t).replace(/^0/, ''); return d.startsWith('54') ? d : '549' + d; };
 const byNombre = (a, b) => (a.nombre || '').localeCompare(b.nombre || '');
+const corto = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || ''; };
+const esPend = p => p.pagado === false && !p.gratis;   // pagos viejos (sin el dato) cuentan como pagados
+function nombreDe(r) { const s = r.socioId && socios.find(x => x.id === r.socioId); return s ? s.nombre : r.nombre; }
 function toast(m, t) { const e = $('toast'); e.textContent = m; e.className = t === 'err' ? 'err' : ''; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2800); }
 
 let socios = [], pagos = [], asist = [], horarios = [], reservas = [], feriados = [], solicitudes = [], cfg = { ...CFG0 };
-let agFecha = hoy(), filtro = 'todos', escuchando = false;
+let agFecha = hoy(), filtro = 'todos', escuchando = false, pendRes = null, pgFiltro = 'todas', pgEstado = 'todos';
 
 /* ---------- LOGIN ---------- */
 async function entrar(ev) {
@@ -250,9 +293,12 @@ function escuchar() {
   on(db.collection('feriados'), a => feriados = a);
   if (rol === 'admin') on(db.collection('solicitudes').where('estado', '==', 'nueva'), a => solicitudes = a.sort((x, y) => ((x.fecha && x.fecha.seconds) || 0) - ((y.fecha && y.fecha.seconds) || 0)));
   db.collection('config').doc('gym').onSnapshot(s => { cfg = { ...CFG0, ...(s.data() || {}) }; llenarConfig(); render(); });
+  db.collection('config').doc('actividades').onSnapshot(s => { aplicarActs(s.exists ? s.data().lista : null); fillHAct(); render(); });
+  db.collection('config').doc('planes').onSnapshot(s => { aplicarPlanes(s.exists ? s.data().lista : null); render(); });
 }
+function fillHAct() { const sel = $('hAct'), v = sel.value; sel.innerHTML = ACTS.map(a => `<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join(''); if (v) sel.value = v; }
 function initUI() {
-  $('hAct').innerHTML = Object.entries(ACT).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  fillHAct();
   $('hDias').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" value="${d}">${DIAS[d].slice(0, 3)}</label>`).join('');
   $('pgMes').value = hoy().slice(0, 7);
   const base = location.origin + location.pathname.replace(/[^/]*$/, '');
@@ -284,8 +330,8 @@ async function sincronizar(sid) {          // deja lista la ficha mínima que co
   const s = socios.find(x => x.id === sid); if (!s || !s.dni) return;
   const [pg, as] = await Promise.all([db.collection('pagos').where('socioId', '==', sid).get(), db.collection('asistencias').where('socioId', '==', sid).get()]);
   const us = {}; as.docs.forEach(d => { const p = d.data().pagoId; if (p) us[p] = (us[p] || 0) + 1; });
-  const h = hoy();
-  const packs = pg.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.vence >= h).map(p => ({ p: p.planNombre, l: !!p.libre, r: p.libre ? null : Math.max(0, p.pases - (us[p.id] || 0)), d: p.fechaPago, v: p.vence, a: p.actividades || [] }));
+  const corte = addDays(hoy(), -120);
+  const packs = pg.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.vence >= corte).sort((a, b) => a.fechaPago.localeCompare(b.fechaPago)).map(p => ({ p: p.planNombre, l: !!p.libre, r: p.libre ? null : Math.max(0, p.pases - (us[p.id] || 0)), d: p.fechaPago, v: p.vence, a: p.actividades || [], s: p.gratis ? 'gratis' : p.pagado === false ? 'pendiente' : 'pagado', m: (p.pagado === false && !p.gratis) ? (p.monto || 0) : null }));
   await db.collection('agenda_publica').doc(s.dni).set({ socioId: sid, nombre: s.nombre, activo: !!s.activo, packs });
 }
 async function resincronizar() {
@@ -296,44 +342,84 @@ async function resincronizar() {
 function render() {
   if (!escuchando) return;
   renderAgenda(); if (rol !== 'admin') return;
-  renderSocios(); renderPagos(); renderHorarios(); renderFeriados(); renderSolicitudes();
+  renderSocios(); renderPagos(); renderHorarios(); renderFeriados(); renderSolicitudes(); renderListas();
 }
 function renderAgenda() {
   const h = hoy(), mes = h.slice(0, 7);
   const activos = socios.filter(s => s.activo).length;
-  const total = pagos.filter(p => p.fechaPago.startsWith(mes)).reduce((t, p) => t + (p.monto || 0), 0);
+  const cobrado = pagos.filter(p => p.fechaPago.startsWith(mes) && !p.gratis && !esPend(p)).reduce((t, p) => t + (p.monto || 0), 0);
+  const pend = pagos.filter(esPend);
   const porV = socios.filter(s => s.activo && (r => r.estado === 'vigente' && r.porVencer)(resumen(s))).length;
-  $('stats').innerHTML = rol !== 'admin' ? '' : `<div class="stat"><b>${activos}</b><span>Socios activos</span></div><div class="stat"><b>${money(total)}</b><span>Cobrado este mes</span></div><div class="stat"><b>${porV}</b><span>Por vencer</span></div>`;
+  $('stats').innerHTML = rol !== 'admin' ? '' : `<div class="stat"><b>${activos}</b><span>Socios activos</span></div><div class="stat"><b>${money(cobrado)}</b><span>Cobrado este mes</span></div><div class="stat"><b>${pend.length}</b><span>Por cobrar · ${money(pend.reduce((t, p) => t + (p.monto || 0), 0))}</span></div><div class="stat"><b>${porV}</b><span>Por vencer</span></div>`;
+  if (rol === 'admin') renderAvisos(); else { $('cumples').innerHTML = ''; $('pendientes').innerHTML = ''; }
   $('agFecha').value = agFecha;
   const fer = feriados.find(x => x.id === agFecha);
   const hs = horarios.filter(x => x.dia === parse(agFecha).getDay()).sort((a, b) => a.hora.localeCompare(b.hora));
   let out = fer ? `<div class="banner">Día cerrado: ${esc(fer.motivo || 'sin motivo')}</div>` : '';
   if (!hs.length) out += `<div class="vacio">No hay clases cargadas para ${DIAS[parse(agFecha).getDay()].toLowerCase()}. Cargalas en “Horarios”.</div>`;
+  const fila = r => {
+    const prueba = r.prueba && !r.socioId;
+    const est = r.asistio ? '<span class="pill ok">Presente</span>' : r.ausente ? '<span class="pill bad">Ausente</span>' : '';
+    return `<div class="res"><div><span class="t">${esc(nombreDe(r))}</span> ${est}${r.prueba ? ' <span class="pill warn">Prueba</span>' : ''}${r.manual && !r.prueba ? ' <span class="s">(agendada a mano)</span>' : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ico ${r.asistio ? 'on' : ''}" aria-label="Presente" title="Presente" onclick="marcar('${r.id}')">✓</button><button class="ico ${r.ausente ? 'aus' : ''}" aria-label="Ausente" title="Ausente" onclick="ausente('${r.id}')">A</button>${rol === 'admin' && prueba ? `<button class="btn sm sec" onclick="convertirPrueba('${r.id}')">Pasar a socia</button>` : ''}${rol === 'admin' ? `<button class="ico" aria-label="Quitar reserva" onclick="quitarReserva('${r.id}')">✕</button>` : ''}</div></div>`;
+  };
   out += hs.map(x => {
-    const rs = reservas.filter(r => r.fecha === agFecha && r.horarioId === x.id).sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
-    return `<div class="card"><div class="fila"><div><div class="t">${esc(x.hora)} · ${esc(x.nombre || ACT[x.actividad])}</div><div class="s">${rs.length} de ${x.cupos} lugares</div></div><button class="btn sm sec" onclick="modalAgregar('${x.id}')">+ Agregar</button></div>${rs.map(r => `<div class="res"><div><span class="t">${esc(r.nombre)}</span> ${r.asistenciaId ? '<span class="pill ok">Presente</span>' : r.ausente ? '<span class="pill bad">Ausente</span>' : ''}${r.manual ? ' <span class="s">(agendada a mano)</span>' : ''}</div><div style="display:flex;gap:6px"><button class="ico ${r.asistenciaId ? 'on' : ''}" aria-label="Presente" title="Presente" onclick="marcar('${r.id}')">✓</button><button class="ico ${r.ausente ? 'aus' : ''}" aria-label="Ausente" title="Ausente" onclick="ausente('${r.id}')">A</button>${rol === 'admin' ? `<button class="ico" aria-label="Quitar reserva" onclick="quitarReserva('${r.id}')">✕</button>` : ''}</div></div>`).join('')}</div>`;
+    const c = col(x.actividad), rs = reservas.filter(r => r.fecha === agFecha && r.horarioId === x.id).sort((a, b) => nombreDe(a).localeCompare(nombreDe(b)));
+    return `<div class="card" style="border-left:6px solid ${c};background:${c}14"><div class="fila"><div><div class="t">${esc(x.hora)} · ${esc(ACT[x.actividad] || x.nombre || '')}</div><div class="s">${rs.length} de ${x.cupos} lugares</div></div><button class="btn sm sec" onclick="modalAgregar('${x.id}')">+ Agregar</button></div>${rs.map(fila).join('')}</div>`;
   }).join('');
   $('agLista').innerHTML = out;
 }
+function renderAvisos() {
+  const md = hoy().slice(5), anio = Number(hoy().slice(0, 4));
+  const cs = socios.filter(s => s.activo && s.nacimiento && s.nacimiento.slice(5) === md);
+  $('cumples').innerHTML = cs.length ? `<div class="card" style="background:var(--blush);border-color:transparent"><div class="t">🎂 Cumpleaños de hoy</div>${cs.map(s => { const edad = anio - Number(s.nacimiento.slice(0, 4)), m = encodeURIComponent(`¡Feliz cumple ${s.nombre.split(' ')[0]}! 🎉 Te desea un día hermoso todo el equipo de Chana Studio 💛`); return `<div class="res"><div>${esc(s.nombre)} <span class="s">· cumple ${edad}</span></div>${s.telefono ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}?text=${m}">Saludar</a>` : ''}</div>`; }).join('')}</div>` : '';
+  const pe = pagos.filter(esPend).sort((a, b) => a.fechaPago.localeCompare(b.fechaPago));
+  $('pendientes').innerHTML = pe.length ? `<div class="card" style="border-color:#e8b4ab"><div class="t">Pagos pendientes (${pe.length} · ${money(pe.reduce((t, p) => t + (p.monto || 0), 0))})</div><div class="s">Pases habilitados que todavía no se cobraron.</div>${pe.map(p => { const s = socios.find(x => x.id === p.socioId), m = encodeURIComponent(`Hola ${p.nombre.split(' ')[0]}! Te recuerdo que tenés pendiente el pago de ${p.planNombre} (${money(p.monto)}). ¡Gracias! 💛`); return `<div class="res"><div><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.planNombre)} · habilitada el ${fmt(p.fechaPago)} · ${money(p.monto)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" onclick="marcarPagado('${p.id}')">Cobrado</button>${s && s.telefono ? `<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}?text=${m}">Recordar</a>` : ''}</div></div>`; }).join('')}</div>` : '';
+}
+async function marcarPagado(id) {
+  const p = pagos.find(x => x.id === id); if (!p) return;
+  const pend = esPend(p);
+  await db.collection('pagos').doc(id).update(pend ? { pagado: true, fechaCobro: hoy() } : { pagado: false, fechaCobro: null });
+  await sincronizar(p.socioId); toast(pend ? 'Cobro registrado ✓' : 'Marcado como pendiente de cobro');
+}
+async function cobrarSocio(sid) {
+  const l = pagos.filter(p => p.socioId === sid && esPend(p)); if (!l.length) return;
+  if (!confirm(`¿Registrar el cobro de ${money(l.reduce((t, p) => t + (p.monto || 0), 0))}?`)) return;
+  await Promise.all(l.map(p => db.collection('pagos').doc(p.id).update({ pagado: true, fechaCobro: hoy() })));
+  await sincronizar(sid); toast('Cobro registrado ✓');
+}
 function renderSocios() {
   const q = $('q').value.trim().toLowerCase();
-  $('chipsSocios').innerHTML = [['todos', 'Todos'], ['porvencer', 'Por vencer'], ['sinplan', 'Sin plan vigente']].map(([k, l]) => `<button class="chip ${filtro === k ? 'on' : ''}" onclick="filtro='${k}';render()">${l}</button>`).join('');
-  const lista = socios.filter(s => (!q || (s.nombre || '').toLowerCase().includes(q) || (s.dni || '').includes(q))).map(s => ({ s, r: resumen(s) })).filter(({ s, r }) => filtro === 'todos' ? true : filtro === 'porvencer' ? s.activo && r.estado === 'vigente' && r.porVencer : s.activo && r.estado !== 'vigente');
-  $('listaSocios').innerHTML = lista.length ? lista.map(({ s, r }) => {
+  $('chipsSocios').innerHTML = [['todos', 'Todos'], ['porvencer', 'Por vencer'], ['sinplan', 'Sin plan vigente'], ['deuda', 'Con deuda']].map(([k, l]) => `<button class="chip ${filtro === k ? 'on' : ''}" onclick="filtro='${k}';render()">${l}</button>`).join('');
+  const lista = socios.filter(s => (!q || (s.nombre || '').toLowerCase().includes(q) || (s.dni || '').includes(q))).map(s => ({ s, r: resumen(s), d: pagos.filter(p => p.socioId === s.id && esPend(p)) })).filter(({ s, r, d }) => filtro === 'todos' ? true : filtro === 'porvencer' ? s.activo && r.estado === 'vigente' && r.porVencer : filtro === 'deuda' ? d.length > 0 : s.activo && r.estado !== 'vigente');
+  $('listaSocios').innerHTML = lista.length ? lista.map(({ s, r, d }) => {
     const pill = r.estado === 'vigente' ? `<span class="pill ${r.porVencer ? 'warn' : 'ok'}">${r.libre ? 'Pase libre' : r.rest + ' pases'} · vence ${fmt(r.vence)}</span>` : r.estado === 'vencido' ? `<span class="pill bad">Venció ${fmt(r.vence)}</span>` : '<span class="pill">Sin plan</span>';
-    return `<div class="card"><div class="fila"><div><div class="t">${esc(s.nombre)}${s.activo ? '' : ' <span class="pill">Baja</span>'}</div><div class="s">DNI ${esc(s.dni || '—')}${s.telefono ? ' · ' + esc(s.telefono) : ''}</div></div>${pill}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="formPago('${s.id}')">Registrar pago</button><button class="btn sm sec" onclick="formSocio('${s.id}')">Editar</button>${s.telefono ? `<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}">WhatsApp</a>` : ''}</div></div>`;
+    const deuda = d.length ? `<span class="pill bad">Debe ${money(d.reduce((t, p) => t + (p.monto || 0), 0))}</span>` : '';
+    return `<div class="card"><div class="fila"><div><div class="t">${esc(s.nombre)}${s.activo ? '' : ' <span class="pill">Baja</span>'}</div><div class="s">DNI ${esc(s.dni || '—')}${s.telefono ? ' · ' + esc(s.telefono) : ''}</div></div><div style="text-align:right">${pill}<div style="margin-top:4px">${deuda}</div></div></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="formPago('${s.id}')">Registrar pago</button>${d.length ? `<button class="btn sm" onclick="cobrarSocio('${s.id}')">Cobrar</button>` : ''}<button class="btn sm sec" onclick="formSocio('${s.id}')">Editar</button>${s.telefono ? `<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}">WhatsApp</a>` : ''}</div></div>`;
   }).join('') : '<div class="vacio">No hay socios para mostrar.</div>';
 }
+const principal = p => p.gratis ? 'prueba' : p.actPrincipal || ((PLANES.find(x => x.id === p.planId) || {}).pr) || (p.actividades || [])[0] || 'otros';
 function renderPagos() {
   const mes = $('pgMes').value || hoy().slice(0, 7);
   const l = pagos.filter(p => p.fechaPago.startsWith(mes)).sort((a, b) => b.fechaPago.localeCompare(a.fechaPago) || (b.ts?.seconds || 0) - (a.ts?.seconds || 0));
-  $('statsPagos').innerHTML = `<div class="stat"><b>${l.length}</b><span>Pagos</span></div><div class="stat"><b>${money(l.reduce((t, p) => t + (p.monto || 0), 0))}</b><span>Total del mes</span></div><div class="stat"><b>${l.filter(p => p.libre).length}</b><span>Pase libre</span></div>`;
-  $('listaPagos').innerHTML = l.length ? l.map(p => `<div class="card"><div class="fila"><div><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.planNombre)}</div><div class="s">Pago ${fmt(p.fechaPago)} · vence ${fmt(p.vence)}${p.libre ? '' : ` · usó ${usados(p)} de ${p.pases}`}</div></div><div style="text-align:right"><div class="t">${money(p.monto)}</div><button class="link" style="margin:0" onclick="borrarPago('${p.id}')">Eliminar</button></div></div></div>`).join('') : '<div class="vacio">No hay pagos en este mes.</div>';
+  const chip = (k, n, c) => `<button class="chip ${pgFiltro === k ? 'on' : ''}" onclick="pgFiltro='${k}';render()"><span class="dot" style="background:${c}"></span>${esc(n)}</button>`;
+  $('chipsPagos').innerHTML = [chip('todas', 'Todas', '#9a9593'), ...ACTS.map(a => chip(a.id, a.nombre, col(a.id))), chip('prueba', 'Clases de prueba', '#9a9593')].join('');
+  $('chipsEstado').innerHTML = [['todos', 'Todos'], ['pendiente', 'Pendientes de cobro'], ['cobrado', 'Cobrados']].map(([k, n]) => `<button class="chip ${pgEstado === k ? 'on' : ''}" onclick="pgEstado='${k}';render()">${n}</button>`).join('');
+  const f = l.filter(p => (pgFiltro === 'todas' || principal(p) === pgFiltro) && (pgEstado === 'todos' ? true : pgEstado === 'pendiente' ? esPend(p) : !esPend(p)));
+  const sumC = a => a.filter(p => !esPend(p)).reduce((t, p) => t + (p.monto || 0), 0), sumP = a => a.filter(esPend).reduce((t, p) => t + (p.monto || 0), 0);
+  $('statsPagos').innerHTML = `<div class="stat"><b>${f.length}</b><span>${f.length === 1 ? 'Pago' : 'Pagos'}</span></div><div class="stat"><b>${money(sumC(f))}</b><span>Cobrado</span></div><div class="stat"><b>${money(sumP(f))}</b><span>Pendiente</span></div>`;
+  const card = p => `<div class="card" style="border-left:6px solid ${principal(p) === 'prueba' ? '#9a9593' : col(principal(p))}"><div class="fila"><div><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.planNombre)}</div><div class="s">Habilitada ${fmt(p.fechaPago)} · vence ${fmt(p.vence)}${p.libre ? '' : ` · usó ${usados(p)} de ${p.pases}`}</div><div style="margin-top:4px">${p.gratis ? '<span class="pill">Gratis</span>' : esPend(p) ? '<span class="pill bad">Pendiente de cobro</span>' : `<span class="pill ok">Pagado${p.fechaCobro ? ' ' + fmt(p.fechaCobro) : ''}</span>`}</div></div><div style="text-align:right"><div class="t">${money(p.monto)}</div>${p.gratis ? '' : `<button class="btn sm ${esPend(p) ? '' : 'sec'}" style="margin-top:6px" onclick="marcarPagado('${p.id}')">${esPend(p) ? 'Marcar pagado' : 'Deshacer cobro'}</button>`}<div><button class="link" style="margin:4px 0 0" onclick="borrarPago('${p.id}')">Eliminar</button></div></div></div></div>`;
+  if (!f.length) { $('listaPagos').innerHTML = '<div class="vacio">No hay pagos con ese filtro en este mes.</div>'; return; }
+  if (pgFiltro !== 'todas') { $('listaPagos').innerHTML = f.map(card).join(''); return; }
+  $('listaPagos').innerHTML = [...ACTS.map(a => a.id), 'prueba', 'otros'].map(id => {
+    const gp = f.filter(p => principal(p) === id); if (!gp.length) return '';
+    const c = id === 'prueba' || id === 'otros' ? '#9a9593' : col(id), pp = sumP(gp);
+    return `<div class="fila" style="margin:14px 0 6px;border-left:6px solid ${c};padding-left:10px"><div class="t">${esc(id === 'prueba' ? 'Clases de prueba (gratis)' : ACT[id] || 'Otros')}</div><div class="s">${gp.length} ${gp.length === 1 ? 'pago' : 'pagos'} · cobrado ${money(sumC(gp))}${pp ? ' · pendiente ' + money(pp) : ''}</div></div>${gp.map(card).join('')}`;
+  }).join('');
 }
 function renderHorarios() {
   const out = [1, 2, 3, 4, 5, 6, 0].map(d => {
     const l = horarios.filter(h => h.dia === d).sort((a, b) => a.hora.localeCompare(b.hora)); if (!l.length) return '';
-    return `<div class="card"><div class="t" style="margin-bottom:6px">${DIAS[d]}</div>${l.map(h => `<div class="res"><div>${esc(h.hora)} · ${esc(h.nombre || ACT[h.actividad])} <span class="s">· ${h.cupos} cupos</span></div><div style="display:flex;gap:6px"><button class="ico" aria-label="Cambiar cupos" onclick="editarCupos('${h.id}')">✎</button><button class="ico" aria-label="Eliminar horario" onclick="borrarHorario('${h.id}')">🗑</button></div></div>`).join('')}</div>`;
+    return `<div class="card"><div class="t" style="margin-bottom:6px">${DIAS[d]}</div>${l.map(h => `<div class="res"><div><span class="dot" style="background:${col(h.actividad)}"></span>${esc(h.hora)} · ${esc(ACT[h.actividad] || h.nombre || '')} <span class="s">· ${h.cupos} cupos</span></div><div style="display:flex;gap:6px"><button class="ico" aria-label="Cambiar cupos" onclick="editarCupos('${h.id}')">✎</button><button class="ico" aria-label="Eliminar horario" onclick="borrarHorario('${h.id}')">🗑</button></div></div>`).join('')}</div>`;
   }).join('');
   $('listaHorarios').innerHTML = out || '<div class="vacio">Todavía no cargaste horarios.</div>';
 }
@@ -357,15 +443,16 @@ function renderSolicitudes() {
 }
 async function aprobar(id) {
   const x = solicitudes.find(v => v.id === id); if (!x) return;
-  if (socios.some(s => s.dni === x.dni)) { toast('Ya hay un socio con ese DNI. Descartá la solicitud o editá al socio.', 'err'); return; }
-  const d = { nombre: x.nombre, dni: x.dni, telefono: x.telefono, notas: x.nota || '', activo: true };
+  const ya = await db.collection('socios').where('dni', '==', x.dni).get();
+  if (socios.some(s => s.dni === x.dni) || ya.docs.length) { toast('Ya hay un socio con ese DNI. Descartá la solicitud o editá al socio.', 'err'); return; }
+  const d = { nombre: x.nombre, dni: x.dni, telefono: x.telefono, nacimiento: x.nacimiento || '', notas: x.nota || '', activo: true };
   const r = await db.collection('socios').add({ ...d, fechaAlta: hoy() });
-  socios.push({ id: r.id, ...d });
+  if (!socios.find(s => s.id === r.id)) socios.push({ id: r.id, ...d });       // antes se agregaba dos veces a la lista
   await db.collection('solicitudes').doc(id).update({ estado: 'aprobada' });
   await sincronizar(r.id);
   formPago(r.id);
   if (PLANES.some(p => p.id === x.plan)) { $('pgPlan').value = x.plan; pgPrev(true); }
-  toast('Socia creada ✓ Registrá su pago');
+  toast('Socia creada ✓ Habilitá sus pases');
 }
 async function descartar(id) {
   if (!confirm('¿Descartar esta solicitud?')) return;
@@ -375,7 +462,9 @@ async function descartar(id) {
 /* ---------- AGENDA ---------- */
 function moverDia(n) { agFecha = addDays(agFecha, n); render(); }
 function modalAgregar(hid) {
-  modal(`<h3>Agregar a la clase</h3><input id="mq" placeholder="Buscar socio" oninput="listaAgregar('${hid}')" style="margin-top:10px"><div id="mlista" style="margin-top:10px"></div>`); listaAgregar(hid);
+  modal(`<h3>Agregar a la clase</h3>
+  <div class="card" style="margin-top:10px;background:var(--blush);border-color:transparent"><div class="t">Clase de prueba</div><p class="s">Para alguien que todavía no es socia.</p><label for="prNom">Nombre y apellido</label><input id="prNom" maxlength="60"><button class="btn full" onclick="agendarPrueba('${hid}')">Agendar clase de prueba</button></div>
+  <div class="t" style="margin-top:14px">O elegir una socia</div><input id="mq" placeholder="Buscar socia" oninput="listaAgregar('${hid}')" style="margin-top:8px"><div id="mlista" style="margin-top:10px"></div>`); listaAgregar(hid);
 }
 function listaAgregar(hid) {
   const q = ($('mq').value || '').toLowerCase();
@@ -384,9 +473,16 @@ function listaAgregar(hid) {
 async function agregarReserva(hid, sid) {
   const h = horarios.find(x => x.id === hid), s = socios.find(x => x.id === sid); if (!h || !s) return;
   if (reservas.some(r => r.fecha === agFecha && r.horarioId === hid && r.socioId === sid)) { toast('Ya está en la clase', 'err'); return; }
-  await db.collection('reservas').add({ fecha: agFecha, horarioId: hid, actividad: h.actividad, hora: h.hora, socioId: sid, nombre: s.nombre, ts: Date.now(), manual: true, agendadaPor: quien });
-  cerrar(); toast('Agregada ✓');
+  await db.collection('reservas').add({ fecha: agFecha, horarioId: hid, actividad: h.actividad, hora: h.hora, socioId: sid, nombre: corto(s.nombre), ts: Date.now(), manual: true, agendadaPor: quien });
+  cerrar(); toast('Agendada ✓');
 }
+async function agendarPrueba(hid) {
+  const h = horarios.find(x => x.id === hid), nombre = $('prNom').value.trim(); if (!h) return;
+  if (nombre.length < 2) { toast('Escribí el nombre', 'err'); return; }
+  await db.collection('reservas').add({ fecha: agFecha, horarioId: hid, actividad: h.actividad, hora: h.hora, socioId: null, nombre: corto(nombre), prueba: true, ts: Date.now(), manual: true, agendadaPor: quien });
+  cerrar(); toast('Clase de prueba agendada ✓');
+}
+function convertirPrueba(rid) { const r = reservas.find(x => x.id === rid); if (r) formSocio(null, { nombre: r.nombre, rid }); }
 async function quitarReserva(rid) {
   const r = reservas.find(x => x.id === rid); if (!r) return;
   if (r.asistenciaId && !confirm('Ya tiene asistencia marcada. ¿Quitar la reserva y devolver el pase?')) return;
@@ -403,10 +499,14 @@ async function ausente(rid) {
     await db.collection('reservas').doc(rid).update({ asistenciaId: FDEL(), asistio: false, ausente: true, marcadoPor: quien });
     await sincronizar(r.socioId); toast('Marcada ausente, pase devuelto'); return;
   }
-  await db.collection('reservas').doc(rid).update({ ausente: true, marcadoPor: quien }); toast('Marcada ausente');
+  await db.collection('reservas').doc(rid).update({ ausente: true, ...(r.asistio ? { asistio: false } : {}), marcadoPor: quien }); toast('Marcada ausente');
 }
 async function marcar(rid) {
   const r = reservas.find(x => x.id === rid); if (!r) return;
+  if (r.prueba && !r.socioId) {              // clase de prueba: no usa pases
+    await db.collection('reservas').doc(rid).update(r.asistio ? { asistio: false, marcadoPor: quien } : { asistio: true, ausente: false, marcadoPor: quien });
+    toast(r.asistio ? 'Presente quitado' : 'Presente (clase de prueba) ✓'); return;
+  }
   if (r.asistenciaId) {
     if (!confirm('¿Quitar la asistencia? Se devuelve el pase.')) return;
     await db.collection('asistencias').doc(r.asistenciaId).delete();
@@ -416,7 +516,7 @@ async function marcar(rid) {
   const h = horarios.find(x => x.id === r.horarioId), act = r.actividad || (h && h.actividad);
   const pk = packPara(r.socioId, act, r.fecha); let pagoId = null;
   if (pk) pagoId = pk.id; else if (!confirm('No tiene pases vigentes para esta actividad. ¿Registrar la asistencia igual, sin descontar pase?')) return;
-  const ref = await db.collection('asistencias').add({ fecha: r.fecha, horarioId: r.horarioId, actividad: act, hora: r.hora || (h ? h.hora : ''), socioId: r.socioId, nombre: r.nombre, pagoId, ts: TS(), por: quien });
+  const ref = await db.collection('asistencias').add({ fecha: r.fecha, horarioId: r.horarioId, actividad: act, hora: r.hora || (h ? h.hora : ''), socioId: r.socioId, nombre: nombreDe(r), pagoId, ts: TS(), por: quien });
   await db.collection('reservas').doc(rid).update({ asistenciaId: ref.id, asistio: true, ausente: false, marcadoPor: quien });
   await sincronizar(r.socioId); toast(pk ? 'Asistencia marcada, pase descontado ✓' : 'Asistencia marcada (sin pase)');
 }
@@ -424,13 +524,15 @@ async function marcar(rid) {
 /* ---------- SOCIOS Y PAGOS ---------- */
 const modal = h => { $('mbox').innerHTML = h; $('modal').classList.remove('hidden'); };
 const cerrar = () => $('modal').classList.add('hidden');
-function formSocio(id) {
-  const s = id ? socios.find(x => x.id === id) : { activo: true };
-  const plan = id ? '' : `<div style="border-top:1px solid var(--mist);margin-top:16px;padding-top:2px"><label for="sPlan">Plan (opcional): registrar el primer pago ahora</label><select id="sPlan" onchange="spPrev(true)"><option value="">Sin plan por ahora</option>${PLANES.map(p => `<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select><div id="sPago" class="hidden"><label for="sMonto">Importe</label><input id="sMonto" type="number" inputmode="numeric" min="0"><label for="sFecha">Fecha de pago (desde ahí cuenta el plan)</label><input id="sFecha" type="date" value="${hoy()}" onchange="spPrev()"><p class="s" id="sVence" style="margin-top:8px"></p></div></div>`;
+function formSocio(id, pre) {
+  pendRes = pre ? pre.rid : null;
+  const s = id ? socios.find(x => x.id === id) : { activo: true, ...(pre ? { nombre: pre.nombre } : {}) };
+  const plan = id ? '' : `<div style="border-top:1px solid var(--mist);margin-top:16px;padding-top:2px"><label for="sPlan">Plan (opcional): habilitar pases ahora</label><select id="sPlan" onchange="spPrev(true)"><option value="">Sin plan por ahora</option>${PLANES.map(p => `<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('')}</select><div id="sPago" class="hidden"><label for="sMonto">Importe</label><input id="sMonto" type="number" inputmode="numeric" min="0"><label id="sPagLbl" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sPagado"> Ya abonó (si no, queda pendiente de cobro)</label><label for="sFecha">Fecha en que se habilita (desde ahí cuenta el plan)</label><input id="sFecha" type="date" value="${hoy()}" onchange="spPrev()"><p class="s" id="sVence" style="margin-top:8px"></p></div></div>`;
   modal(`<h3>${id ? 'Editar socio' : 'Nuevo socio'}</h3>
   <label for="sNom">Nombre y apellido</label><input id="sNom" maxlength="80" value="${esc(s.nombre || '')}">
   <label for="sDni">DNI (sin puntos)</label><input id="sDni" inputmode="numeric" maxlength="12" value="${esc(s.dni || '')}">
   <label for="sTel">WhatsApp</label><input id="sTel" type="tel" maxlength="30" value="${esc(s.telefono || '')}">
+  <label for="sNac">Fecha de nacimiento</label><input id="sNac" type="date" max="${hoy()}" value="${esc(s.nacimiento || '')}">
   <label for="sNot">Notas</label><textarea id="sNot" rows="2" maxlength="300">${esc(s.notas || '')}</textarea>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sAct" ${s.activo ? 'checked' : ''}> Socio activo</label>
   ${plan}
@@ -441,7 +543,8 @@ function spPrev(setMonto) {
   const pid = $('sPlan').value; $('sPago').classList.toggle('hidden', !pid); if (!pid) return;
   const p = PLANES.find(x => x.id === pid), f = $('sFecha').value || hoy();
   if (setMonto) $('sMonto').value = p.m;
-  $('sVence').textContent = `${p.l ? 'Pase libre' : p.p + ' pases'} · válido del ${fmt(f)} al ${fmt(addDays(f, cfg.vigencia - 1))}`;
+  $('sPagLbl').classList.toggle('hidden', !!p.gratis);
+  $('sVence').textContent = `${p.gratis ? 'Clase de prueba gratis' : (p.l ? 'Pase libre' : p.p + ' pases')} · válido del ${fmt(f)} al ${fmt(addDays(f, (p.dias || cfg.vigencia) - 1))}`;
 }
 async function guardarSocio(id) {
   const nombre = $('sNom').value.trim(), dni = digits($('sDni').value);
@@ -449,15 +552,18 @@ async function guardarSocio(id) {
   if (dni.length < 6 || dni.length > 9) { toast('El DNI tiene que tener entre 6 y 9 números', 'err'); return; }
   if (socios.some(s => s.dni === dni && s.id !== id)) { toast('Ya hay un socio con ese DNI', 'err'); return; }
   const planId = id ? '' : $('sPlan').value, fechaP = planId ? $('sFecha').value : '', montoP = planId ? Number($('sMonto').value) : 0;
-  if (planId && (!fechaP || $('sMonto').value === '' || !(montoP >= 0))) { toast('Completá el importe y la fecha de pago', 'err'); return; }
-  const d = { nombre, dni, telefono: $('sTel').value.trim(), notas: $('sNot').value.trim(), activo: $('sAct').checked };
+  if (planId && (!fechaP || $('sMonto').value === '' || !(montoP >= 0))) { toast('Completá el importe y la fecha', 'err'); return; }
+  const ya = await db.collection('socios').where('dni', '==', dni).get();      // por si el listado todavía no se actualizó
+  if (ya.docs.some(d => d.id !== id)) { toast('Ya hay un socio con ese DNI', 'err'); return; }
+  const d = { nombre, dni, telefono: $('sTel').value.trim(), nacimiento: $('sNac').value || '', notas: $('sNot').value.trim(), activo: $('sAct').checked };
   const viejo = id ? socios.find(s => s.id === id) : null; let sid = id;
   if (id) await db.collection('socios').doc(id).update(d); else { const r = await db.collection('socios').add({ ...d, fechaAlta: hoy() }); sid = r.id; }
   if (viejo && viejo.dni && viejo.dni !== dni) await db.collection('agenda_publica').doc(viejo.dni).delete();
-  if (!socios.find(s => s.id === sid)) socios.push({ id: sid, ...d });   // para sincronizar antes de que llegue el snapshot
+  if (!socios.find(s => s.id === sid)) socios.push({ id: sid, ...d });   // para sincronizar antes de que llegue el listado
   else Object.assign(socios.find(s => s.id === sid), d);
+  if (pendRes && !id) { await db.collection('reservas').doc(pendRes).update({ socioId: sid, convertida: true }); pendRes = null; }
   await sincronizar(sid);
-  if (planId) { await crearPago(sid, planId, fechaP, montoP); toast('Socio y pago guardados ✓'); }
+  if (planId) { await crearPago(sid, planId, fechaP, montoP, $('sPagado').checked); toast('Socio y plan guardados ✓'); }
   else { cerrar(); toast('Socio guardado ✓'); }
 }
 async function eliminarSocio(id) {
@@ -475,35 +581,90 @@ async function eliminarSocio(id) {
 }
 function formPago(sid) {
   const s = socios.find(x => x.id === sid);
-  modal(`<h3>Registrar pago</h3><p class="s">${esc(s.nombre)}</p>
-  <label for="pgPlan">Plan</label><select id="pgPlan" onchange="pgPrev()">${PLANES.map(p => `<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select>
-  <label for="pgMonto">Monto</label><input id="pgMonto" type="number" inputmode="numeric" min="0">
-  <label for="pgFecha">Fecha de pago</label><input id="pgFecha" type="date" value="${hoy()}" onchange="pgPrev()">
+  modal(`<h3>Habilitar pases / registrar pago</h3><p class="s">${esc(s.nombre)}</p>
+  <label for="pgPlan">Plan</label><select id="pgPlan" onchange="pgPrev(true)">${PLANES.map(p => `<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('')}</select>
+  <label for="pgMonto">Importe</label><input id="pgMonto" type="number" inputmode="numeric" min="0">
+  <label id="pgPagLbl" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="pgPagado"> Ya abonó (si no, queda pendiente de cobro)</label>
+  <label for="pgFecha">Fecha en que se habilita (desde ahí cuenta el plan)</label><input id="pgFecha" type="date" value="${hoy()}" onchange="pgPrev()">
   <p class="s" id="pgVence" style="margin-top:8px"></p>
-  <button class="btn full" onclick="guardarPago('${sid}')">Registrar pago</button>`); pgPrev(true);
+  <button class="btn full" onclick="guardarPago('${sid}')">Guardar</button>`); pgPrev(true);
 }
 function pgPrev(setMonto) {
   const p = PLANES.find(x => x.id === $('pgPlan').value), f = $('pgFecha').value || hoy();
-  if (setMonto !== false) $('pgMonto').value = p.m;
-  $('pgVence').textContent = `${p.l ? 'Pase libre' : p.p + ' pases'} · válido del ${fmt(f)} al ${fmt(addDays(f, cfg.vigencia - 1))}`;
+  if (setMonto) $('pgMonto').value = p.m;
+  $('pgPagLbl').classList.toggle('hidden', !!p.gratis);
+  $('pgVence').textContent = `${p.gratis ? 'Clase de prueba gratis' : (p.l ? 'Pase libre' : p.p + ' pases')} · válido del ${fmt(f)} al ${fmt(addDays(f, (p.dias || cfg.vigencia) - 1))}`;
 }
-async function crearPago(sid, planId, fecha, monto) {
-  const s = socios.find(x => x.id === sid), p = PLANES.find(x => x.id === planId), vence = addDays(fecha, cfg.vigencia - 1);
-  await db.collection('pagos').add({ socioId: sid, nombre: s.nombre, planId: p.id, planNombre: p.n, pases: p.p, libre: !!p.l, actividades: p.a, monto, fechaPago: fecha, vence, ts: TS() });
+async function crearPago(sid, planId, fecha, monto, pagado) {
+  const s = socios.find(x => x.id === sid), p = PLANES.find(x => x.id === planId), vence = addDays(fecha, (p.dias || cfg.vigencia) - 1);
+  const gratis = !!p.gratis, cobrado = gratis || !!pagado, linkAl = $('linkAl').textContent, nom = s.nombre.split(' ')[0];
+  await db.collection('pagos').add({ socioId: sid, nombre: s.nombre, planId: p.id, planNombre: p.n, pases: p.p, libre: !!p.l, actividades: p.a, actPrincipal: gratis ? 'prueba' : (p.pr || (p.a || [])[0] || null), monto: gratis ? 0 : monto, fechaPago: fecha, vence, pagado: cobrado, fechaCobro: cobrado ? fecha : null, gratis, ts: TS() });
   await sincronizar(sid);
-  const msg = encodeURIComponent(`Hola ${s.nombre.split(' ')[0]}! Registré tu pago de ${money(monto)}: ${p.n}. Es válido hasta el ${fmt(vence)}. Reservá tus clases acá: ${$('linkAl').textContent} (con tu DNI). ¡Gracias! 💛`);
-  modal(`<h3>Pago registrado ✓</h3><p style="margin:8px 0">${esc(s.nombre)}<br>${esc(p.n)}<br>Válido hasta el <b>${fmt(vence)}</b>.</p>${s.telefono ? `<a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}?text=${msg}">Enviar comprobante por WhatsApp</a>` : ''}<button class="btn full sec" onclick="cerrar()">Cerrar</button>`);
+  const txt = gratis ? `Hola ${nom}! Te habilité una clase de prueba gratuita, válida hasta el ${fmt(vence)}. Reservá acá: ${linkAl} (con tu DNI). ¡Te esperamos! 💛`
+    : cobrado ? `Hola ${nom}! Registré tu pago de ${money(monto)}: ${p.n}. Es válido hasta el ${fmt(vence)}. Reservá tus clases acá: ${linkAl} (con tu DNI). ¡Gracias! 💛`
+    : `Hola ${nom}! Te habilité tus pases: ${p.n}, válidos hasta el ${fmt(vence)}. Queda pendiente el pago de ${money(monto)}. Reservá tus clases acá: ${linkAl} (con tu DNI). ¡Gracias! 💛`;
+  modal(`<h3>${gratis ? 'Clase de prueba habilitada ✓' : cobrado ? 'Pago registrado ✓' : 'Pases habilitados ✓'}</h3>${!cobrado ? '<p class="s" style="color:#9b3326;font-weight:700">El pago quedó PENDIENTE de cobro. Lo vas a ver en la Agenda hasta que lo marques como pagado.</p>' : ''}<p style="margin:8px 0">${esc(s.nombre)}<br>${esc(p.n)}<br>Válido hasta el <b>${fmt(vence)}</b>.</p>${s.telefono ? `<a class="btn full" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.telefono)}?text=${encodeURIComponent(txt)}">Enviar aviso por WhatsApp</a>` : ''}<button class="btn full sec" onclick="cerrar()">Cerrar</button>`);
 }
 async function guardarPago(sid) {
   const fecha = $('pgFecha').value, monto = Number($('pgMonto').value);
   if (!fecha || $('pgMonto').value === '' || !(monto >= 0)) { toast('Revisá la fecha y el monto', 'err'); return; }
-  await crearPago(sid, $('pgPlan').value, fecha, monto);
+  await crearPago(sid, $('pgPlan').value, fecha, monto, $('pgPagado').checked);
 }
 async function borrarPago(id) {
   const p = pagos.find(x => x.id === id); if (!p) return;
   if (usados(p) > 0) { toast(`No se puede eliminar: ya se usaron ${usados(p)} pases`, 'err'); return; }
   if (!confirm('¿Eliminar el pago de ' + p.nombre + '?')) return;
   await db.collection('pagos').doc(id).delete(); await sincronizar(p.socioId); toast('Pago eliminado');
+}
+
+/* ---------- ACTIVIDADES Y PLANES EDITABLES ---------- */
+function renderListas() {
+  $('listaActs').innerHTML = ACTS.map(a => `<div class="res"><div><span class="dot" style="background:${col(a.id)}"></span>${esc(a.nombre)}</div><button class="btn sm sec" onclick="formAct('${a.id}')">Editar</button></div>`).join('');
+  $('listaPlanes').innerHTML = PLANES.map(p => `<div class="res"><div><div class="t">${esc(p.n)}</div><div class="s">${money(p.m)} · ${p.l ? 'pase libre' : p.p + ' pases'}${p.pub === false ? ' · no se muestra en la inscripción' : ''}</div><div class="s">${(p.a || []).map(i => `<span class="dot" style="background:${col(i)};margin:0 3px 0 6px"></span>${esc(ACT[i] || '')}`).join('')}</div></div><button class="btn sm sec" onclick="formPlan('${p.id}')">Editar</button></div>`).join('');
+}
+function formAct(id) {
+  const a = id ? ACTS.find(x => x.id === id) : { nombre: '', color: '#E47060' };
+  modal(`<h3>${id ? 'Editar actividad' : 'Nueva actividad'}</h3><label for="aNom">Nombre</label><input id="aNom" maxlength="40" value="${esc(a.nombre)}"><label for="aCol">Color</label><input id="aCol" type="color" value="${okColor(a.color) ? a.color : '#E47060'}" style="height:46px;padding:4px"><button class="btn full" onclick="guardarAct('${id || ''}')">Guardar</button>${id ? `<button class="btn full bad" onclick="borrarAct('${id}')">Eliminar actividad</button>` : ''}`);
+}
+async function guardarAct(id) {
+  const nombre = $('aNom').value.trim(), color = $('aCol').value;
+  if (nombre.length < 2) { toast('Escribí el nombre', 'err'); return; }
+  const lista = ACTS.map(a => ({ ...a }));
+  if (id) { const a = lista.find(x => x.id === id); a.nombre = nombre; a.color = color; } else lista.push({ id: 'a' + Date.now().toString(36), nombre, color });
+  await db.collection('config').doc('actividades').set({ lista }); cerrar(); toast('Actividad guardada ✓');
+}
+async function borrarAct(id) {
+  if (horarios.some(h => h.actividad === id) || PLANES.some(p => (p.a || []).includes(id))) { toast('No se puede eliminar: tiene horarios o está en algún plan', 'err'); return; }
+  if (!confirm('¿Eliminar esta actividad?')) return;
+  await db.collection('config').doc('actividades').set({ lista: ACTS.filter(a => a.id !== id) }); cerrar();
+}
+function formPlan(id) {
+  const p = id ? PLANES.find(x => x.id === id) : { n: '', p: 8, m: 0, l: false, a: [], pr: ACTS[0].id, pub: true };
+  modal(`<h3>${id ? 'Editar plan o combo' : 'Nuevo plan o combo'}</h3>
+  <label for="plNom">Nombre</label><input id="plNom" maxlength="60" value="${esc(p.n)}">
+  <label for="plMonto">Importe</label><input id="plMonto" type="number" inputmode="numeric" min="0" value="${p.m}">
+  <label for="plPases">Cantidad de pases</label><input id="plPases" type="number" inputmode="numeric" min="1" max="60" value="${p.l ? '' : p.p}">
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="plLibre" ${p.l ? 'checked' : ''}> Pase libre (sin tope de clases)</label>
+  <label for="plDias">Días de vigencia (vacío = los de Ajustes)</label><input id="plDias" type="number" inputmode="numeric" min="1" max="365" value="${p.dias || ''}">
+  <label>Actividades que incluye</label><div class="dias" id="plActs">${ACTS.map(a => `<label><input type="checkbox" value="${esc(a.id)}" ${(p.a || []).includes(a.id) ? 'checked' : ''}><span class="dot" style="background:${col(a.id)}"></span>${esc(a.nombre)}</label>`).join('')}</div>
+  <label for="plPrin">Actividad principal (para agrupar los pagos)</label><select id="plPrin">${ACTS.map(a => `<option value="${esc(a.id)}" ${p.pr === a.id ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="plPub" ${p.pub !== false ? 'checked' : ''}> Mostrar en el formulario de inscripción</label>
+  <button class="btn full" onclick="guardarPlan('${id || ''}')">Guardar</button>${id && id !== 'prueba' ? `<button class="btn full bad" onclick="borrarPlan('${id}')">Eliminar plan</button>` : ''}`);
+}
+async function guardarPlan(id) {
+  const n = $('plNom').value.trim(), m = Number($('plMonto').value), libre = $('plLibre').checked, pases = Number($('plPases').value);
+  const a = [...document.querySelectorAll('#plActs input:checked')].map(i => i.value);
+  if (n.length < 2 || !a.length || $('plMonto').value === '' || !(m >= 0) || (!libre && !(pases >= 1))) { toast('Completá nombre, importe, pases y al menos una actividad', 'err'); return; }
+  const pr = a.includes($('plPrin').value) ? $('plPrin').value : a[0];
+  const nuevo = { n, m, p: libre ? 0 : pases, l: libre, a, pr, pub: $('plPub').checked, dias: Number($('plDias').value) || null };
+  const lista = PLANES.map(x => ({ ...x }));
+  if (id) Object.assign(lista.find(x => x.id === id), nuevo); else lista.push({ id: 'p' + Date.now().toString(36), ...nuevo });
+  await db.collection('config').doc('planes').set({ lista }); cerrar(); toast('Plan guardado ✓');
+}
+async function borrarPlan(id) {
+  if (PLANES.length <= 1) { toast('Tiene que quedar al menos un plan', 'err'); return; }
+  if (!confirm('¿Eliminar este plan? Los pagos ya registrados no se tocan.')) return;
+  await db.collection('config').doc('planes').set({ lista: PLANES.filter(p => p.id !== id) }); cerrar();
 }
 
 /* ---------- HORARIOS, CONFIG, FERIADOS ---------- */
@@ -534,6 +695,16 @@ async function cerrarDia() {
   await db.collection('feriados').doc(f).set({ fecha: f, motivo: $('fMotivo').value.trim() }); $('fMotivo').value = ''; toast('Día cerrado ✓');
 }
 async function abrirDia(f) { await db.collection('feriados').doc(f).delete(); }
+
+/* Evita acciones duplicadas si se toca dos veces un botón mientras guarda */
+let ocupado = false;
+['guardarSocio', 'guardarPago', 'aprobar', 'agregarReserva', 'agendarPrueba', 'marcar', 'ausente', 'marcarPagado', 'cobrarSocio', 'guardarPlan', 'guardarAct'].forEach(n => {
+  const f = window[n];
+  window[n] = async (...a) => {
+    if (ocupado) return; ocupado = true;
+    try { return await f(...a); } catch (e) { console.error(e); toast('No se pudo completar la acción. Probá de nuevo.', 'err'); } finally { ocupado = false; }
+  };
+});
 </script>
 </body>
 </html>
