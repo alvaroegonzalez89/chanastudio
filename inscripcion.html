@@ -46,10 +46,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral)}
       <label for="nombre">Nombre y apellido</label><input id="nombre" maxlength="80" autocomplete="name">
       <label for="dni">DNI (sin puntos)</label><input id="dni" inputmode="numeric" maxlength="12" autocomplete="off">
       <label for="tel">WhatsApp</label><input id="tel" type="tel" maxlength="30" autocomplete="tel" placeholder="Ej: 2604 123456">
+      <label for="nac">Fecha de nacimiento</label><input id="nac" type="date" min="1920-01-01">
       <label for="plan">¿Qué plan te interesa?</label><select id="plan"></select>
       <label for="nota">Comentarios (opcional)</label><textarea id="nota" rows="3" maxlength="300"></textarea>
       <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="priv"><b>Uso y privacidad de tus datos.</b> Los datos que completes se usan solo para gestionar tu inscripción y contactarte. Los ve únicamente Chana y no se comparten con terceros. Podés pedir que los modifique o los elimine escribiéndole por WhatsApp.</div>
+      <div class="priv"><b>Uso y privacidad de tus datos.</b> Los datos que completes se usan solo para gestionar tu inscripción, contactarte y saludarte en tu cumpleaños. Los ve únicamente Chana y no se comparten con terceros. Podés pedir que los modifique o los elimine escribiéndole por WhatsApp.</div>
       <label class="check"><input type="checkbox" id="ok"> Acepto el uso de mis datos para este fin.</label>
       <button class="btn" id="bEnviar" type="submit">Enviar inscripción</button>
       <div class="err" id="err" role="alert"></div>
@@ -81,6 +82,7 @@ const PLANES = [
   ['fuerza8', 'Fuerza · 8 clases', 50000], ['fuerza12', 'Fuerza · 12 clases', 53000], ['fuerzaL', 'Fuerza · Pase libre mensual', 56000],
   ['emb8', 'Embarazo Activo · 8 pases', 50000], ['emb12', 'Embarazo Activo · 12 pases', 53000]
 ];
+const t0 = new Date(), hoyStr = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore(), TS = firebase.firestore.FieldValue.serverTimestamp;
@@ -88,16 +90,25 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => '$' + Number(n).toLocaleString('es-AR');
 
-$('plan').innerHTML = '<option value="consultar">Todavía no sé, quiero consultar</option>' + PLANES.map(([id, n, m]) => `<option value="${id}">${esc(n)} · ${money(m)}</option>`).join('');
+function pintarPlanes(lista) {                 // los planes y precios los edita Chana desde su panel
+  const l = (lista && lista.length ? lista : PLANES.map(([id, n, m]) => ({ id, n, m }))).filter(p => p.pub !== false), sel = $('plan'), v = sel.value;
+  sel.innerHTML = '<option value="consultar">Todavía no sé, quiero consultar</option>' + l.map(p => `<option value="${esc(p.id)}">${esc(p.n)} · ${money(p.m)}</option>`).join('');
+  if (v) sel.value = v;
+}
+pintarPlanes(null);
+db.collection('config').doc('planes').onSnapshot(s => pintarPlanes(s.exists ? s.data().lista : null), () => { });
+let acts = [], hsData = [];
+db.collection('config').doc('actividades').onSnapshot(s => { acts = s.exists ? (s.data().lista || []) : []; pintarHorarios(); }, () => { });
 
-db.collection('horarios').onSnapshot(s => {
-  const hs = s.docs.map(d => d.data());
-  $('horarios').classList.toggle('hidden', !hs.length);
+function pintarHorarios() {
+  $('horarios').classList.toggle('hidden', !hsData.length);
+  const nom = h => (acts.find(a => a.id === h.actividad) || {}).nombre || h.nombre;
   $('hlista').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => {
-    const l = hs.filter(h => h.dia === d).sort((a, b) => a.hora.localeCompare(b.hora)); if (!l.length) return '';
-    return `<div class="h"><b>${DIAS[d]}</b><div>${l.map(h => `${esc(h.hora)} · ${esc(h.nombre)}`).join('<br>')}</div></div>`;
+    const l = hsData.filter(h => h.dia === d).sort((a, b) => a.hora.localeCompare(b.hora)); if (!l.length) return '';
+    return `<div class="h"><b>${DIAS[d]}</b><div>${l.map(h => `${esc(h.hora)} · ${esc(nom(h))}`).join('<br>')}</div></div>`;
   }).join('');
-}, () => { });
+}
+db.collection('horarios').onSnapshot(s => { hsData = s.docs.map(d => d.data()); pintarHorarios(); }, () => { });
 
 async function enviar(ev) {
   ev.preventDefault(); $('err').textContent = '';
@@ -106,10 +117,12 @@ async function enviar(ev) {
   if (nombre.length < 2) { $('err').textContent = 'Escribí tu nombre y apellido.'; return; }
   if (dni.length < 6 || dni.length > 9) { $('err').textContent = 'Revisá tu DNI (6 a 9 números, sin puntos).'; return; }
   if (tel.replace(/\D/g, '').length < 8) { $('err').textContent = 'Escribí un WhatsApp válido, con el código de área.'; return; }
+  const nac = $('nac').value;
+  if (!nac || nac < '1920-01-01' || nac > hoyStr) { $('err').textContent = 'Escribí tu fecha de nacimiento.'; return; }
   if (!$('ok').checked) { $('err').textContent = 'Necesito que aceptes el uso de tus datos para continuar.'; return; }
   $('bEnviar').disabled = true; $('bEnviar').textContent = 'Enviando…';
   try {
-    await db.collection('solicitudes').add({ nombre, dni, telefono: tel, plan: $('plan').value, nota: $('nota').value.trim(), consentimiento: true, estado: 'nueva', fecha: TS() });
+    await db.collection('solicitudes').add({ nombre, dni, telefono: tel, nacimiento: nac, plan: $('plan').value, nota: $('nota').value.trim(), consentimiento: true, estado: 'nueva', fecha: TS() });
     $('formCard').classList.add('hidden'); $('gracias').classList.remove('hidden');
     $('waGracias').href = `https://wa.me/${WA}?text=${encodeURIComponent('Hola Chana! Soy ' + nombre + ', acabo de completar la inscripción en la web.')}`;
     window.scrollTo(0, 0);
