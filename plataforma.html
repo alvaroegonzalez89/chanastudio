@@ -95,7 +95,7 @@ dt{color:var(--grey)}dd{overflow-wrap:anywhere}
     <div class="tabs2"><button id="tIn" class="on" onclick="modoLogin('in')">Ingresar</button><button id="tNew" onclick="modoLogin('new')">Crear cuenta</button></div>
     <form id="fLogin" onsubmit="enviarLogin(event)">
       <div id="campoNombre" class="hidden"><label for="lNombre">Nombre y apellido</label><input id="lNombre" maxlength="100" autocomplete="name"></div>
-      <label for="lEmail">Email</label><input id="lEmail" type="email" required autocomplete="email">
+      <label for="lEmail">Email</label><input id="lEmail" type="text" inputmode="email" autocapitalize="none" spellcheck="false" required autocomplete="email">
       <div id="campoTel" class="hidden"><label for="lTel">WhatsApp</label><input id="lTel" type="tel" maxlength="30" placeholder="Ej: 5492604123456" autocomplete="tel"></div>
       <label for="lPass">Contraseña</label><input id="lPass" type="password" required minlength="6" autocomplete="current-password">
       <button class="btn" id="bLogin" type="submit">Ingresar</button>
@@ -198,6 +198,12 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), TS = firebase.firestore.FieldValue.serverTimestamp;
 
 const $ = id => document.getElementById(id);
+const emailTipeado = t => String(t || '').trim().toLowerCase();
+const sinTildes = t => emailTipeado(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+async function ingresar(email, pass) {      // prueba el email tal cual y, si no existe, la versión sin ñ ni tildes
+  try { return await auth.signInWithEmailAndPassword(emailTipeado(email), pass); }
+  catch (e) { const alt = sinTildes(email); if (alt !== emailTipeado(email)) return await auth.signInWithEmailAndPassword(alt, pass); throw e; }
+}
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ytId = u => { const m = String(u || '').trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/))([\w-]{11})/); return m ? m[1] : ''; };
 const urlOk = u => /^https:\/\//i.test(u || '') ? u : '';
@@ -227,10 +233,10 @@ function errAuth(e) {
 }
 async function enviarLogin(ev) {
   ev.preventDefault();
-  const email = $('lEmail').value.trim(), pass = $('lPass').value;
+  const email = emailTipeado($('lEmail').value), pass = $('lPass').value;
   $('eLogin').textContent = ''; $('bLogin').disabled = true;
   try {
-    if (modo === 'in') { await auth.signInWithEmailAndPassword(email, pass); }
+    if (modo === 'in') { await ingresar(email, pass); }
     else {
       const nombre = $('lNombre').value.trim();
       if (!nombre) { $('eLogin').textContent = 'Escribí tu nombre y apellido.'; return; }
@@ -243,7 +249,7 @@ async function enviarLogin(ev) {
   finally { $('bLogin').disabled = false; }
 }
 async function recuperar() {
-  const email = $('lEmail').value.trim();
+  const email = emailTipeado($('lEmail').value);
   if (!email) { $('eLogin').textContent = 'Escribí tu email arriba y volvé a tocar “Olvidé mi contraseña”.'; return; }
   try { await auth.sendPasswordResetEmail(email); $('eLogin').style.color = '#1d6b35'; $('eLogin').textContent = 'Listo: te enviamos un email para crear una nueva contraseña.'; }
   catch (e) { $('eLogin').style.color = ''; $('eLogin').textContent = errAuth(e); }
