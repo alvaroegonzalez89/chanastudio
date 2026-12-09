@@ -85,7 +85,7 @@ nav#bnav button.on{color:var(--deep)}
   <p class="s" style="margin-bottom:6px">Gestión del gimnasio</p>
   <div class="caja">
     <form onsubmit="entrar(event)">
-      <label for="lEmail">Email</label><input id="lEmail" type="email" required autocomplete="email">
+      <label for="lEmail">Email</label><input id="lEmail" type="text" inputmode="email" autocapitalize="none" spellcheck="false" required autocomplete="email">
       <label for="lPass">Contraseña</label><input id="lPass" type="password" required autocomplete="current-password">
       <button class="btn full" id="bEntrar" type="submit">Ingresar</button>
       <div class="err" id="eLogin" role="alert"></div>
@@ -240,6 +240,12 @@ aplicarActs(null); aplicarPlanes(null);
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), TS = firebase.firestore.FieldValue.serverTimestamp, FDEL = firebase.firestore.FieldValue.delete;
 const $ = id => document.getElementById(id);
+const emailTipeado = t => String(t || '').trim().toLowerCase();
+const sinTildes = t => emailTipeado(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+async function ingresar(email, pass) {      // prueba el email tal cual y, si no existe, la versión sin ñ ni tildes
+  try { return await auth.signInWithEmailAndPassword(emailTipeado(email), pass); }
+  catch (e) { const alt = sinTildes(email); if (alt !== emailTipeado(email)) return await auth.signInWithEmailAndPassword(alt, pass); throw e; }
+}
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -261,12 +267,12 @@ let agFecha = hoy(), filtro = 'todos', escuchando = false, pendRes = null, pgFil
 /* ---------- LOGIN ---------- */
 async function entrar(ev) {
   ev.preventDefault(); $('eLogin').textContent = ''; $('bEntrar').disabled = true;
-  try { await auth.signInWithEmailAndPassword($('lEmail').value.trim(), $('lPass').value); }
+  try { await ingresar($('lEmail').value, $('lPass').value); }
   catch (e) { $('eLogin').textContent = 'Email o contraseña incorrectos.'; }
   finally { $('bEntrar').disabled = false; }
 }
 async function recuperar() {
-  const e = $('lEmail').value.trim(); if (!e) { $('eLogin').textContent = 'Escribí tu email arriba primero.'; return; }
+  const e = emailTipeado($('lEmail').value); if (!e) { $('eLogin').textContent = 'Escribí tu email arriba primero.'; return; }
   try { await auth.sendPasswordResetEmail(e); $('eLogin').textContent = 'Te enviamos un email para crear una nueva contraseña.'; } catch (x) { $('eLogin').textContent = 'No pudimos enviar el email.'; }
 }
 auth.onAuthStateChanged(u => {
