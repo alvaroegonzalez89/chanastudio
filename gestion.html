@@ -66,6 +66,7 @@ nav#bnav button.on{color:var(--deep)}
 @media(min-width:640px){.stats.cuatro{grid-template-columns:repeat(4,1fr)}}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;flex:none}
 .dias label .dot{margin:0}
+.rol-vista #agLista button,.rol-vista #agLista .btn{display:none!important}
 .rol-profe #bnav{display:none}
 .rol-profe main{padding-bottom:30px}
 .banner{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:600}
@@ -195,7 +196,11 @@ const PROFES = {                       // profes: solo ven la agenda, dan presen
   '34Am7kqixePjiZwJcRmdNPTMsSm1': 'Sofia Velazquez',
   'hYlaXq3ZBeRTpFaN4BwptcETHFr1': 'Lourdes Ibañez Roca'
 };
-let rol = null, quien = '';
+const VISTAS = {                       // solo MIRAN la agenda de una actividad (no marcan ni cambian nada)
+  'zMFK0eQFAdSAR8WmuLJGU4siqBz1': { nombre: 'Destreza Infantil', filtro: 'destreza' }
+};
+let rol = null, quien = '', filtroAct = '';
+const sinAc = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /* ===== Actividades y planes (para cambiar precios o planes, editar acá) ===== */
 let ACT = { hipopresivos: 'Hipopresivos + Abdomen HIT', express: 'Hipopresivos Express (30 min)', fuerza: 'Entrenamiento de Fuerza', 'power-hiit': 'Power HIIT', embarazo: 'Embarazo Activo' };
@@ -278,11 +283,13 @@ async function recuperar() {
 auth.onAuthStateChanged(u => {
   $('cargando').classList.add('hidden');
   if (!u) { if (escuchando) { location.reload(); return; } $('login').classList.remove('hidden'); $('app').classList.add('hidden'); return; }
-  rol = u.uid === ADMIN_UID ? 'admin' : PROFES[u.uid] ? 'profe' : null;
+  rol = u.uid === ADMIN_UID ? 'admin' : PROFES[u.uid] ? 'profe' : VISTAS[u.uid] ? 'vista' : null;
   if (!rol) { auth.signOut(); $('eLogin').textContent = 'Esta cuenta no tiene acceso a la gestión.'; return; }
-  quien = rol === 'admin' ? 'Chana' : PROFES[u.uid];
-  document.body.classList.toggle('rol-profe', rol === 'profe');
-  $('quien').textContent = rol === 'profe' ? 'Profe ' + quien : 'Chana Studio';
+  quien = rol === 'admin' ? 'Chana' : rol === 'vista' ? VISTAS[u.uid].nombre : PROFES[u.uid];
+  filtroAct = rol === 'vista' ? VISTAS[u.uid].filtro : '';
+  document.body.classList.toggle('rol-profe', rol !== 'admin');
+  document.body.classList.toggle('rol-vista', rol === 'vista');
+  $('quien').textContent = rol !== 'admin' ? 'Profe ' + quien : 'Chana Studio';
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   if (!escuchando) { escuchando = true; escuchar(); initUI(); }
   render();
@@ -291,16 +298,16 @@ auth.onAuthStateChanged(u => {
 function escuchar() {
   const on = (q, fn) => q.onSnapshot(s => { fn(s.docs.map(x => ({ id: x.id, ...x.data() }))); render(); }, () => toast('Error de conexión con la base de datos', 'err'));
   const h = hoy();
-  on(db.collection('socios'), a => socios = a.sort(byNombre));
-  on(db.collection('pagos').where('fechaPago', '>=', addDays(h, -400)), a => pagos = a);
-  on(db.collection('asistencias').where('fecha', '>=', addDays(h, -70)), a => asist = a);
+  if (rol !== 'vista') on(db.collection('socios'), a => socios = a.sort(byNombre));
+  if (rol !== 'vista') on(db.collection('pagos').where('fechaPago', '>=', addDays(h, -400)), a => pagos = a);
+  if (rol !== 'vista') on(db.collection('asistencias').where('fecha', '>=', addDays(h, -70)), a => asist = a);
   on(db.collection('horarios'), a => horarios = a);
   on(db.collection('reservas').where('fecha', '>=', addDays(h, -45)), a => reservas = a);
   on(db.collection('feriados'), a => feriados = a);
   if (rol === 'admin') on(db.collection('solicitudes').where('estado', '==', 'nueva'), a => solicitudes = a.sort((x, y) => ((x.fecha && x.fecha.seconds) || 0) - ((y.fecha && y.fecha.seconds) || 0)));
   db.collection('config').doc('gym').onSnapshot(s => { cfg = { ...CFG0, ...(s.data() || {}) }; llenarConfig(); render(); });
   db.collection('config').doc('actividades').onSnapshot(s => { aplicarActs(s.exists ? s.data().lista : null); fillHAct(); render(); });
-  db.collection('config').doc('planes').onSnapshot(s => { aplicarPlanes(s.exists ? s.data().lista : null); render(); });
+  if (rol !== 'vista') db.collection('config').doc('planes').onSnapshot(s => { aplicarPlanes(s.exists ? s.data().lista : null); render(); });
 }
 function fillHAct() { const sel = $('hAct'), v = sel.value; sel.innerHTML = ACTS.map(a => `<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join(''); if (v) sel.value = v; }
 function initUI() {
@@ -360,7 +367,7 @@ function renderAgenda() {
   if (rol === 'admin') renderAvisos(); else { $('cumples').innerHTML = ''; $('pendientes').innerHTML = ''; }
   $('agFecha').value = agFecha;
   const fer = feriados.find(x => x.id === agFecha);
-  const hs = horarios.filter(x => x.dia === parse(agFecha).getDay()).sort((a, b) => a.hora.localeCompare(b.hora));
+  const hs = horarios.filter(x => x.dia === parse(agFecha).getDay() && (!filtroAct || sinAc(ACT[x.actividad] || x.nombre).includes(filtroAct))).sort((a, b) => a.hora.localeCompare(b.hora));
   let out = fer ? `<div class="banner">Día cerrado: ${esc(fer.motivo || 'sin motivo')}</div>` : '';
   if (!hs.length) out += `<div class="vacio">No hay clases cargadas para ${DIAS[parse(agFecha).getDay()].toLowerCase()}. Cargalas en “Horarios”.</div>`;
   const fila = r => {
