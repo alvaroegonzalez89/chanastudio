@@ -135,6 +135,8 @@ nav#bnav button.on{color:var(--deep)}
         <label for="cVig">Días de vigencia de cada pack</label><input type="number" id="cVig" min="1" max="120" inputmode="numeric">
         <p class="s">Si pagan el 1° y la vigencia es 30, el último día es el 30.</p>
         <label for="cAnt">Días de anticipación para reservar</label><input type="number" id="cAnt" min="1" max="30" inputmode="numeric">
+        <label for="cRes">Horas antes de la clase en que se cierran las reservas</label><input type="number" id="cRes" min="0" max="48" inputmode="numeric">
+        <p class="s">Las alumnas no pueden anotarse pasado ese límite. Vos y las profes sí pueden agregarlas a mano.</p>
         <label for="cCan">Horas mínimas para cancelar una reserva</label><input type="number" id="cCan" min="0" max="48" inputmode="numeric">
         <button class="btn full" onclick="guardarConfig()">Guardar</button>
       </div>
@@ -216,7 +218,7 @@ let PLANES = [
   { id: 'emb8', n: 'Embarazo Activo · 8 pases', p: 8, m: 50000, a: EMB },
   { id: 'emb12', n: 'Embarazo Activo · 12 pases', p: 12, m: 53000, a: EMB }
 ];
-const CFG0 = { vigencia: 30, anticipacion: 7, cancelHoras: 2 };
+const CFG0 = { vigencia: 30, anticipacion: 7, cancelHoras: 2, reservaMinHoras: 1 };
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 /* Actividades (con color) y planes: Chana los edita desde Ajustes; esto es lo que hay hasta que los edite */
 const ACTS0 = [
@@ -441,8 +443,8 @@ function renderFeriados() {
   $('listaFeriados').innerHTML = l.map(f => `<div class="res"><div>${fmt(f.id)} · ${esc(f.motivo || '')}</div><button class="ico" aria-label="Reabrir" onclick="abrirDia('${f.id}')">✕</button></div>`).join('');
 }
 function llenarConfig() {
-  if (document.activeElement && ['cVig', 'cAnt', 'cCan'].includes(document.activeElement.id)) return;
-  $('cVig').value = cfg.vigencia; $('cAnt').value = cfg.anticipacion; $('cCan').value = cfg.cancelHoras;
+  if (document.activeElement && ['cVig', 'cAnt', 'cCan', 'cRes'].includes(document.activeElement.id)) return;
+  $('cVig').value = cfg.vigencia; $('cAnt').value = cfg.anticipacion; $('cCan').value = cfg.cancelHoras; $('cRes').value = cfg.reservaMinHoras;
 }
 
 /* ---------- SOLICITUDES DE INSCRIPCIÓN (las alumnas se anotan solas) ---------- */
@@ -698,9 +700,9 @@ async function editarCupos(id) {
 }
 async function borrarHorario(id) { if (confirm('¿Eliminar este horario?')) await db.collection('horarios').doc(id).delete(); }
 async function guardarConfig() {
-  const v = Number($('cVig').value), a = Number($('cAnt').value), c = Number($('cCan').value);
-  if (!(v >= 1 && a >= 1 && c >= 0)) { toast('Revisá los valores', 'err'); return; }
-  await db.collection('config').doc('gym').set({ vigencia: v, anticipacion: a, cancelHoras: c }, { merge: true }); toast('Guardado ✓');
+  const v = Number($('cVig').value), a = Number($('cAnt').value), c = Number($('cCan').value), r = Number($('cRes').value);
+  if (!(v >= 1 && a >= 1 && c >= 0 && r >= 0)) { toast('Revisá los valores', 'err'); return; }
+  await db.collection('config').doc('gym').set({ vigencia: v, anticipacion: a, cancelHoras: c, reservaMinHoras: r }, { merge: true }); toast('Guardado ✓');
 }
 function copiarLink(id) { navigator.clipboard.writeText($(id).textContent).then(() => toast('Link copiado ✓'), () => toast('No se pudo copiar', 'err')); }
 async function cerrarDia() {
