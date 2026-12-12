@@ -76,7 +76,7 @@ const firebaseConfig = {
   appId: "1:1064800709234:web:1b3644c289c32f4de1f0eb"
 };
 const WA = '5492604009850';
-const CFG0 = { vigencia: 30, anticipacion: 7, cancelHoras: 2 };
+const CFG0 = { vigencia: 30, anticipacion: 7, cancelHoras: 2, reservaMinHoras: 1 };
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
@@ -152,13 +152,14 @@ function render() {
   const ahora = new Date();
   if (!feriados.includes(diaSel)) out += hs.map(x => {
     const rs = reservas.filter(r => r.fecha === diaSel && r.horarioId === x.id), mia = rs.find(r => r.socioId === socio.socioId);
-    const quedan = x.cupos - rs.length, inicio = new Date(`${diaSel}T${x.hora}`), terminada = inicio < ahora;
+    const quedan = x.cupos - rs.length, inicio = new Date(`${diaSel}T${x.hora}`), terminada = inicio < ahora, cerrada = !terminada && inicio - ahora < cfg.reservaMinHoras * 36e5;
     let accion = '', nota = quedan === 1 ? '1 lugar libre' : `${Math.max(quedan, 0)} lugares libres`;
     if (mia) {
       const tarde = inicio - ahora < cfg.cancelHoras * 36e5;
       nota = mia.asistio ? 'Asististe ✓' : mia.ausente ? 'Marcada como ausente' : 'Reservada ✓';
       accion = (mia.asistio || mia.ausente) ? '' : tarde ? `<span class="nota">No se puede cancelar<br>(menos de ${cfg.cancelHoras} h)</span>` : `<button class="btn sm ghost" onclick="cancelar('${mia.id}')">Cancelar</button>`;
     } else if (terminada) { accion = '<span class="nota">Ya empezó</span>'; nota = ''; }
+    else if (cerrada) { accion = `<span class="nota">Reservas cerradas<br>(${cfg.reservaMinHoras === 1 ? '1 hora' : cfg.reservaMinHoras + ' horas'} antes)</span>`; nota = ''; }
     else if (!vigentesEn(diaSel, x.actividad).length) { accion = '<span class="nota">No incluida<br>en tu plan</span>'; }
     else if (disponibles(x.actividad, diaSel) <= 0) { accion = '<span class="nota">Sin pases<br>disponibles</span>'; }
     else if (quedan <= 0) { accion = '<span class="nota">Completa</span>'; nota = 'Sin lugares'; }
@@ -170,6 +171,7 @@ function render() {
 }
 async function reservar(hid) {
   const x = horarios.find(h => h.id === hid); if (!x) return;
+  if (new Date(`${diaSel}T${x.hora}`) - new Date() < cfg.reservaMinHoras * 36e5) { toast('Las reservas de esta clase ya cerraron', 'err'); return; }
   if (reservas.some(r => r.fecha === diaSel && r.horarioId === hid && r.socioId === socio.socioId)) return;
   if (x.cupos - reservas.filter(r => r.fecha === diaSel && r.horarioId === hid).length <= 0) { toast('La clase se completó', 'err'); return; }
   if (disponibles(x.actividad, diaSel) <= 0) { toast('No tenés pases disponibles', 'err'); return; }
