@@ -264,7 +264,8 @@ const digits = t => String(t || '').replace(/\D/g, '');
 const waNum = t => { const d = digits(t).replace(/^0/, ''); return d.startsWith('54') ? d : '549' + d; };
 const byNombre = (a, b) => (a.nombre || '').localeCompare(b.nombre || '');
 const corto = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || ''; };
-const esPend = p => p.pagado === false && !p.gratis;   // pagos viejos (sin el dato) cuentan como pagados
+const esPend = p => p.pagado === false && !p.gratis;
+const actsDe = p => { const pl = PLANES.find(x => x.id === p.planId); return (pl && pl.a && pl.a.length) ? pl.a : (p.actividades || []); };   // si se edita el plan, rige para los pagos vigentes   // pagos viejos (sin el dato) cuentan como pagados
 function nombreDe(r) { const s = r.socioId && socios.find(x => x.id === r.socioId); return s ? s.nombre : r.nombre; }
 function toast(m, t) { const e = $('toast'); e.textContent = m; e.className = t === 'err' ? 'err' : ''; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2800); }
 
@@ -329,7 +330,7 @@ const usados = p => asist.filter(a => a.pagoId === p.id).length;
 const restan = p => p.libre ? Infinity : Math.max(0, p.pases - usados(p));
 const packsDe = sid => pagos.filter(p => p.socioId === sid);
 function packPara(sid, act, fecha) {
-  return packsDe(sid).filter(p => p.fechaPago <= fecha && fecha <= p.vence && (p.actividades || []).includes(act) && restan(p) > 0).sort((a, b) => a.vence.localeCompare(b.vence))[0] || null;
+  return packsDe(sid).filter(p => p.fechaPago <= fecha && fecha <= p.vence && actsDe(p).includes(act) && restan(p) > 0).sort((a, b) => a.vence.localeCompare(b.vence))[0] || null;
 }
 function resumen(s) {
   const h = hoy(), todos = packsDe(s.id), vig = todos.filter(p => p.fechaPago <= h && h <= p.vence);
@@ -346,7 +347,7 @@ async function sincronizar(sid) {          // deja lista la ficha mínima que co
   const [pg, as] = await Promise.all([db.collection('pagos').where('socioId', '==', sid).get(), db.collection('asistencias').where('socioId', '==', sid).get()]);
   const us = {}; as.docs.forEach(d => { const p = d.data().pagoId; if (p) us[p] = (us[p] || 0) + 1; });
   const corte = addDays(hoy(), -120);
-  const packs = pg.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.vence >= corte).sort((a, b) => a.fechaPago.localeCompare(b.fechaPago)).map(p => ({ p: p.planNombre, l: !!p.libre, r: p.libre ? null : Math.max(0, p.pases - (us[p.id] || 0)), d: p.fechaPago, v: p.vence, a: p.actividades || [], s: p.gratis ? 'gratis' : p.pagado === false ? 'pendiente' : 'pagado', m: (p.pagado === false && !p.gratis) ? (p.monto || 0) : null }));
+  const packs = pg.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.vence >= corte).sort((a, b) => a.fechaPago.localeCompare(b.fechaPago)).map(p => ({ p: p.planNombre, l: !!p.libre, r: p.libre ? null : Math.max(0, p.pases - (us[p.id] || 0)), d: p.fechaPago, v: p.vence, a: actsDe(p), s: p.gratis ? 'gratis' : p.pagado === false ? 'pendiente' : 'pagado', m: (p.pagado === false && !p.gratis) ? (p.monto || 0) : null }));
   await db.collection('agenda_publica').doc(s.dni).set({ socioId: sid, nombre: s.nombre, activo: !!s.activo, packs });
 }
 async function resincronizar() {
@@ -674,7 +675,14 @@ async function guardarPlan(id) {
   const nuevo = { n, m, p: libre ? 0 : pases, l: libre, a, pr, pub: $('plPub').checked, dias: Number($('plDias').value) || null };
   const lista = PLANES.map(x => ({ ...x }));
   if (id) Object.assign(lista.find(x => x.id === id), nuevo); else lista.push({ id: 'p' + Date.now().toString(36), ...nuevo });
-  await db.collection('config').doc('planes').set({ lista }); cerrar(); toast('Plan guardado ✓');
+  await db.collection('config').doc('planes').set({ lista }); cerrar();
+  let cant = 0;
+  if (id) {
+    aplicarPlanes(lista);          // para que la ficha se arme con la versión nueva
+    const afectados = [...new Set(pagos.filter(p => p.planId === id && p.vence >= hoy()).map(p => p.socioId))];
+    for (const sid of afectados) { await sincronizar(sid); cant++; }
+  }
+  toast(cant ? `Plan guardado ✓ · se actualizaron ${cant} ${cant === 1 ? 'socia' : 'socias'}` : 'Plan guardado ✓');
 }
 async function borrarPlan(id) {
   if (PLANES.length <= 1) { toast('Tiene que quedar al menos un plan', 'err'); return; }
